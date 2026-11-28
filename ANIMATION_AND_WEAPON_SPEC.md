@@ -75,3 +75,15 @@ Each enemy family receives idle, locomotion, telegraph, active attack, recovery,
 
 ## Asset status
 A first Ronin sprite-sheet concept has been generated for visual direction. It is not yet integrated or approved as a runtime atlas. Enemy, boss, Mimic, environment, and weapon-specific final sprite sheets remain production work.
+
+
+## NPC and creature animation coverage
+Story NPCs and non-hostile spirits are included in the animation pass; they must not be treated as static background props.
+- **Blind Monk:** 4-frame breathing idle, hood/robe sway, prayer-bead hand motion, and a short greeting/pointing gesture when dialogue is implemented. Keep his bowed, blindfolded silhouette and ash-grey robe consistent.
+- **Lady Akari:** reserved royal-heir silhouette in layered travel robes, damaged ceremonial hair ornament, cautious idle, walk, turn, and memory-echo dissolve. Do not reveal her full story through animation alone.
+- **Temple Spirit:** floating idle, gentle drift, pulse/fade, and dissolve. Blue-green light only; no hostile attack animation.
+- **Mimic chest:** subtle breathing and lid twitch while disguised, hinge-jaw unfold on awakening, lunge, recovery, stagger, and death. The pre-awakening tell must remain readable but not obvious.
+- **Ambient world actors:** prayer strips, hanging bells, lantern flames, water ripples, drifting ash, and cloth banners use low-cost looping motion tied to delta time.
+
+## Current implementation checkpoint
+The Canvas prototype now has procedural movement/pose motion for the ronin and enemy families, an animated Blind Monk presence in the Ashen Outskirts, a drifting Temple Spirit in the Sunken Temple, and a breathing/twitching Mimic chest tell. These are runtime placeholder animations built from Canvas primitives. They are not final pixel-art sprite sheets, do not yet include full NPC dialogue/action sequences, and have not been device-tested. Dedicated sprite sheets and complete boss signature animation sequences remain required.
