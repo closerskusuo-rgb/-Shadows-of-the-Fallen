@@ -53,6 +53,7 @@ public class GameView extends View {
                 else if(f.kind==5)f.wind=f.phaseTwo?1.18f:.82f;
                 else if(f.kind==6)f.wind=(f.attackCount%3==2)?.82f:.48f;
                 else f.wind=f.kind==10?.9f:f.kind==2?.42f:.58f;
+                f.windDuration=f.wind;
             }
             if(f.wind>0&&f.wind<.17f&&f.cool<=0){f.attackCount++;f.active=f.kind==5?.34f:f.kind==6?.16f:.22f;f.recover=f.kind==4?.62f:f.kind==5?.78f:f.kind==6?.42f:.25f;f.cool=f.kind==4?(f.phaseTwo?.92f:1.42f):f.kind==5?(f.phaseTwo?1.9f:1.55f):f.kind==6?(f.attackCount%3==0?1.15f:.48f):(f.kind==10?1.75f:1.25f);if(ad<reach+34&&dodge<=0&&invuln<=0){if(parry){f.stun=b?.95f:.72f;f.wind=0;f.hp=Math.max(0,f.hp-(b?28:18));if(f.hp<=0&&b){f.deathTimer=1.45f;f.deathElapsed=0;}souls+=b?8:4;hitStop=.08f;setBanner("PERFECT PARRY");}else{hp-=f.damage;invuln=.68f;if(hp<=0)fall();}}}
             float phaseGate=f.kind==5?.50f:f.kind==6?.60f:.55f;
@@ -207,7 +208,7 @@ public class GameView extends View {
         c.restore();if(t<.8f){fill(c,((int)(100*(1f-t/.8f))<<24)|0xffc7a77b);c.drawCircle(x,y-118-sink,5+12*t,p);}
     }
     private void drawBossSilhouette(Canvas c,Foe f,float x,float y,float z,int col,float stride){
-        float wind=f.wind>0?Math.max(0,1f-f.wind/(f.kind==4?(f.phaseTwo?.62f:.92f):f.kind==5?(f.phaseTwo?1.18f:.82f):.82f)):0f;
+        float wind=f.wind>0?Math.max(0,1f-f.wind/(f.kind==4?(f.windDuration>0?f.windDuration:(f.phaseTwo?.62f:.92f)):f.kind==5?(f.windDuration>0?f.windDuration:(f.phaseTwo?1.18f:.82f)):.82f)):0f;
         float recoil=f.flash>0?3f:0f;
         if(f.kind==4){
             // Hollow Guardian: broad gate-captain armor, ward shield, heavy planted stance.
@@ -272,7 +273,7 @@ public class GameView extends View {
         if(f.phaseTwo){fill(c,0x6676d8d1);c.drawCircle(x,y-10,30+(float)Math.sin(worldTime*5)*5,p);}
     }
     private void drawGeneralPose(Canvas c,Foe f,float x,float y,float z){
-        float windDuration=(f.attackCount%3==2)?.82f:.48f;
+        float windDuration=f.windDuration>0?f.windDuration:.48f;
         float wind=f.wind>0?Math.max(0f,Math.min(1f,1f-f.wind/windDuration)):0f;
         float beat=f.wind>0?(float)Math.sin(wind*Math.PI*1.5f):0;
         float activeCut=f.active>0?(float)Math.sin((1f-f.active/.16f)*Math.PI)*.75f:0;
@@ -339,5 +340,5 @@ public class GameView extends View {
     private void overlay(Canvas c,String a,String b,String d){rect(c,0,0,W,H,0xdd080a10);txt(c,a,255,220,43,0xffe8d5bc);txt(c,b,245,270,21,0xffc5b6a2);round(c,350,320,610,380,10,0xff7b4a2e);txt(c,d,390,357,22,0xffffe3bf);}
     @Override public boolean onTouchEvent(MotionEvent e){float x=e.getX()/sx,y=e.getY()/sy;int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_POINTER_DOWN){if(!started){started=true;return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}if(y>445&&x<150)left=true;else if(y>445&&x<260)right=true;else if(y>445&&x>580&&x<690){if(st>=20){st-=20;parry=true;}}else if(y>445&&x>690&&x<790){if(st>=25){st-=25;dodge=.42f;heroX+=heroX<(boss==null?700:boss.x)?-75:75;invuln=Math.max(invuln,.38f);}}else if(y>445&&x>455&&x<585){if(st>=weaponProfile().heavyStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.heavyStamina;attackCd=wp.heavyDuration+wp.heavyRecovery;attack=wp.heavyDuration;attackHitConsumed=false;heavy=true;}}else if(y>445&&x>=790){if(st>=weaponProfile().lightStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.lightStamina;attackCd=wp.lightDuration+wp.lightRecovery;attack=wp.lightDuration;attackHitConsumed=false;heavy=false;}}else if(y>350&&x>840&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;}else if(y>445&&x>345&&x<460){openNearbyChest();}return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_POINTER_UP||a==MotionEvent.ACTION_CANCEL){left=false;right=false;parry=false;}return true;}
     private static class Chest{float x;boolean mimic,opened;Chest(float x,boolean mimic){this.x=x;this.mimic=mimic;}}
-    private static class Foe{float x,hp,max,damage,speed,wind,cool,flash,stun,phaseFlash,active,recover,deathTimer,deathElapsed;int kind,attackCount;String name;boolean phaseTwo=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:k==11?82:68;}}
+    private static class Foe{float x,hp,max,damage,speed,wind,windDuration,cool,flash,stun,phaseFlash,active,recover,deathTimer,deathElapsed;int kind,attackCount;String name;boolean phaseTwo=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:k==11?82:68;}}
 }
