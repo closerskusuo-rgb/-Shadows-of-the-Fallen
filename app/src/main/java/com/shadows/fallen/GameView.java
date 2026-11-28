@@ -21,9 +21,9 @@ public class GameView extends View {
     private final List<Chest> chests=new ArrayList<>();
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
-    private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
+    private int scene=0,souls=0,banked=0,flasks=0,healingCapacity=3,checkpoint=0,ownedWeapons=1;
     private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;
-    private int ownedRings=15,ringPage=0;
+    private int ownedRings=15,ringPage=0;\n    private boolean hasHomuraUtsuwa=false;
     private final int[] ringSlots={0,1,2,3};
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
@@ -33,7 +33,7 @@ public class GameView extends View {
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
     private EquipmentLoadout.LoadTier currentLoadTier(){return EquipmentLoadout.tier(armorSet,weapon,endurance);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=Math.max(0,Math.min(EquipmentLoadout.count()-1,save.getInt("armor_set",0)));ownedArmors=save.getInt("owned_armors",1)|1;ownedRings=save.getInt("owned_rings",15);for(int i=0;i<4;i++)ringSlots[i]=Math.max(0,Math.min(RingLoadout.count()-1,save.getInt("ring_slot_"+i,i)));maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=Math.max(0,Math.min(EquipmentLoadout.count()-1,save.getInt("armor_set",0)));ownedArmors=save.getInt("owned_armors",1)|1;ownedRings=save.getInt("owned_rings",15);hasHomuraUtsuwa=save.getBoolean("has_homura_utsuwa",false);healingCapacity=Math.max(3,Math.min(5,save.getInt("homura_capacity",3)));for(int i=0;i<4;i++)ringSlots[i]=Math.max(0,Math.min(RingLoadout.count()-1,save.getInt("ring_slot_"+i,i)));maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -42,7 +42,7 @@ public class GameView extends View {
     private boolean isBoss(int k){return k==4||k==5||k==6;}
     private void spawnScene(){
         discoveredBonfires=FastTravelRegistry.discover(discoveredBonfires,Math.max(0,Math.min(2,scene)));save.edit().putInt("discovered_bonfires",discoveredBonfires).apply();
-        foes.clear();chests.clear();heroX=150;hp=maxHp;st=maxSt;dead=false;won=false;flasks=3;serviceMenu=0;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
+        foes.clear();chests.clear();heroX=150;hp=maxHp;st=maxSt;dead=false;won=false;flasks=hasHomuraUtsuwa?healingCapacity:0;serviceMenu=0;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
         if(scene==0){foes.add(new Foe(470,48,11,"HOLLOW PEASANT",0));foes.add(new Foe(690,68,16,"ASHEN GUARD",1));foes.add(new Foe(900,42,13,"BELL HUSK",7));boss=new Foe(1160,300,22,"THE HOLLOW GUARDIAN",4);chests.add(new Chest(340,false));chests.add(new Chest(820,true));setBanner("ASHEN OUTSKIRTS — THE VILLAGE THAT WAITS");}
         else if(scene==1){foes.add(new Foe(450,72,15,"DROWNED ACOLYTE",8));foes.add(new Foe(680,60,13,"TIDE WRAITH",2));foes.add(new Foe(900,86,19,"SHRINE LEECH",9));boss=new Foe(1160,360,24,"THE DROWNED ABBOT",5);chests.add(new Chest(390,true));chests.add(new Chest(830,false));setBanner("SUNKEN TEMPLE — THE PRAYER BENEATH THE WATER");}
         else{foes.add(new Foe(450,58,17,"BELLBOUND ARCHER",10));foes.add(new Foe(680,100,22,"IRON PENITENT",3));foes.add(new Foe(900,76,18,"ASHEN DUELIST",1));boss=new Foe(1160,440,26,"THE ASHEN GENERAL",6);chests.add(new Chest(390,false));chests.add(new Chest(850,true));setBanner("BELL TOWER — THE LAST ORDER");}
@@ -90,7 +90,7 @@ public class GameView extends View {
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
     private void drawWorld(Canvas c){rect(c,0,0,W,H,0xff101522);rect(c,0,235,W,425,0xff202838);fill(c,0xffbd8760);c.drawCircle(785,100,42,p);for(int i=0;i<9;i++){float x=i*150-((cam*.22f)%150);rect(c,x,230+(i%3)*-22,x+90,425,0xff171e2b);}
-        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Chest chest:chests)drawChest(c,chest);if(scene==0)drawBlindMonk(c,270);drawServiceNpcs(c);if(scene==1)drawTempleSpirit(c,1040);if(scene==2)drawAkariEcho(c,1040);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);if(serviceMenu>0)drawServiceMenu(c);
+        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);if(scene==0&&!hasHomuraUtsuwa)drawHomuraVessel(c,190);for(Chest chest:chests)drawChest(c,chest);if(scene==0)drawBlindMonk(c,270);drawServiceNpcs(c);if(scene==1)drawTempleSpirit(c,1040);if(scene==2)drawAkariEcho(c,1040);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);if(serviceMenu>0)drawServiceMenu(c);
         if(!started)overlay(c,"SHADOWS OF THE FALLEN","A ronin walks where the bells have died.","TAP TO BEGIN");if(dead)overlay(c,"YOU HAVE FALLEN","Lost souls: half remain at the shrine.","TAP TO RISE");if(won)overlay(c,"THE BELL IS SILENT","The road beyond the tower remains unseen.","TAP TO RETURN");if(bannerT>0&&started&&!dead&&!won){round(c,300,105,660,151,7,0xbb090d14);txt(c,banner,330,135,22,0xffe9d7bb);}}
     private void openNearbyChest(){
         for(Chest chest:chests){
@@ -114,7 +114,7 @@ public class GameView extends View {
         }
         setBanner("NO CHEST IN REACH");
     }
-    private void drawChest(Canvas c,Chest chest){
+    private void drawHomuraVessel(Canvas c,float x){\n        float pulse=(float)Math.sin(worldTime*3f)*2f;round(c,x-13,395,x+13,424,5,0xff4c3930);round(c,x-16,390+pulse,x+16,400+pulse,5,0xff8d6745);rect(c,x-5,383+pulse,x+5,391+pulse,0xff6e5140);fill(c,0xffffa84a);c.drawOval(x-5,393+pulse,x+5,408+pulse,p);fill(c,0x55ff9c43);c.drawCircle(x,402,17,p);\n    }\n    private void drawChest(Canvas c,Chest chest){
         float x=chest.x,y=425;
         if(chest.opened && !chest.mimic)return;
         int wood=chest.mimic?0xff493c35:0xff76502f;
@@ -140,10 +140,10 @@ public class GameView extends View {
                 heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,currentLoadTier().ordinal(),jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab);
     }
     private void interactNearby(){
-        if(Math.abs(heroX-88)<105){serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — REST AND LEVEL UP");return;}
+        if(Math.abs(heroX-88)<105){if(hasHomuraUtsuwa)flasks=healingCapacity;hp=maxHp;st=maxSt;serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — THE EMBER IS RESTORED");return;}
         if(Math.abs(heroX-520)<90){serviceMenu=2;setBanner("TRADER — THE LAST MERCHANT");return;}
         if(Math.abs(heroX-760)<95){serviceMenu=3;setBanner("BLACKSMITH — TEMPER YOUR BLADE");return;}
-        if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
+        if(scene==0&&!hasHomuraUtsuwa&&Math.abs(heroX-190)<85){hasHomuraUtsuwa=true;flasks=healingCapacity;save.edit().putBoolean("has_homura_utsuwa",true).apply();setBanner("HOMURA NO UTSUWA — A COAL OF THE FIRST FLAME");return;}\n        if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
         openNearbyChest();
     }
     private void drawServiceNpcs(Canvas c){
@@ -173,7 +173,7 @@ public class GameView extends View {
             round(c,575,148,695,176,5,0xff765039);txt(c,"RINGS",615,168,13,0xffffe4c2);
             for(int i=0;i<EquipmentLoadout.count();i++){EquipmentLoadout.Armor a=EquipmentLoadout.armor(i);int y=188+i*62;boolean owned=(ownedArmors&(1<<i))!=0;boolean equipped=armorSet==i;round(c,265,y,695,y+50,6,equipped?0xff514332:owned?0xff343e4b:0xff292d34);txt(c,a.name+"  WT "+(int)a.weight+"  DEF "+(int)(a.physicalDefense*100)+"%",282,y+20,15,owned?0xffeee0cb:0xff777777);txt(c,a.passive,282,y+39,10,0xffbcae9a);txt(c,equipped?"EQUIPPED":owned?"EQUIP":a.cost+" SOULS",590,y+30,11,equipped?0xffffd18a:0xffffc77b);}
         }else if(serviceMenu==2){
-            round(c,265,190,695,248,6,0xff343e4b);txt(c,"EMBER FLASK  +1 CHARGE (MAX 5)",282,216,16,0xffeee0cb);txt(c,"75 SOULS",600,216,14,0xffffc77b);
+            round(c,265,190,695,248,6,0xff343e4b);txt(c,"HOMURA NO UTSUWA  +1 CHARGE (MAX 5)",282,216,16,0xffeee0cb);txt(c,"75 SOULS",600,216,14,0xffffc77b);
             round(c,265,260,695,318,6,0xff343e4b);txt(c,"RESTORE HEALTH + STAMINA",282,286,16,0xffeee0cb);txt(c,"45 SOULS",600,286,14,0xffffc77b);
         }else{
             round(c,575,148,695,176,5,0xff765039);txt(c,"ARMOR",615,168,13,0xffffe4c2);
@@ -202,7 +202,7 @@ public class GameView extends View {
             setBanner("LEVEL UP — "+new String[]{"VIGOR","ENDURANCE","STRENGTH","DEXTERITY"}[stat]);return;
         }
         if(serviceMenu==2){
-            if(y>=185&&y<250){if(flasks>=5||souls<75){setBanner(flasks>=5?"FLASKS FULL":"NOT ENOUGH SOULS");return;}souls-=75;flasks++;setBanner("EMBER FLASK ACQUIRED");}
+            if(y>=185&&y<250){if(healingCapacity>=5||souls<75){setBanner(healingCapacity>=5?"CAPACITY FULL":"NOT ENOUGH SOULS");return;}souls-=75;healingCapacity++;flasks=healingCapacity;save.edit().putInt("homura_capacity",healingCapacity).apply();setBanner("HOMURA NO UTSUWA STRENGTHENED");}
             else if(y>=255&&y<325){if(souls<45){setBanner("NOT ENOUGH SOULS");return;}souls-=45;hp=maxHp;st=maxSt;setBanner("VITALITY RESTORED");}return;
         }
         if(serviceMenu==3&&y>=185&&y<270){int cost=RpgProgression.weaponUpgradeCost(weaponUpgrade);if(weaponUpgrade>=5){setBanner("WEAPON FULLY TEMPERED");return;}if(souls<cost){setBanner("NOT ENOUGH SOULS");return;}souls-=cost;weaponUpgrade++;save.edit().putInt("weapon_upgrade",weaponUpgrade).apply();setBanner("KATANA TEMPERED — +8% DAMAGE");}
@@ -394,7 +394,7 @@ public class GameView extends View {
         if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}
         else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}
     }
-    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"LV "+level+"  SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"HP "+(int)hp+"/"+(int)maxHp+"  ST "+(int)st+"/"+(int)maxSt+"  FLASK "+flasks,28,132,13,0xffd1b78f);txt(c,"LOAD "+EquipmentLoadout.tierLabel(currentLoadTier())+"  "+(int)(EquipmentLoadout.ratio(armorSet,weapon,endurance)*100)+"%",28,153,13,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
+    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"LV "+level+"  SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"HP "+(int)hp+"/"+(int)maxHp+"  ST "+(int)st+"/"+(int)maxSt+"  HOMURA "+flasks,28,132,13,0xffd1b78f);txt(c,"LOAD "+EquipmentLoadout.tierLabel(currentLoadTier())+"  "+(int)(EquipmentLoadout.ratio(armorSet,weapon,endurance)*100)+"%",28,153,13,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
     private void unlockWeapon(KatanaLoadout.Weapon found){int bit=1<<found.ordinal();if((ownedWeapons&bit)==0){ownedWeapons|=bit;weapon=found;save.edit().putInt("weapons",ownedWeapons).putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("NEW KATANA — "+KatanaLoadout.profile(found).displayName.toUpperCase());}}
     private void cycleWeapon(){KatanaLoadout.Weapon[] all=KatanaLoadout.Weapon.values();for(int i=1;i<=all.length;i++){KatanaLoadout.Weapon candidate=all[(weapon.ordinal()+i)%all.length];if((ownedWeapons&(1<<candidate.ordinal()))!=0){weapon=candidate;save.edit().putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("EQUIPPED — "+weaponProfile().displayName.toUpperCase());return;}}}
     private void drawControls(Canvas c){circleButton(c,82,478,35,"◀");circleButton(c,180,478,35,"▶");circleButton(c,600,478,34,"JUMP");circleButton(c,680,478,34,"HEAVY");circleButton(c,760,478,34,"PARRY");circleButton(c,840,478,34,"DODGE");circleButton(c,920,478,34,"ATK");circleButton(c,900,386,27,"HEAL");if(hasStabWindow())circleButton(c,820,386,27,"STAB");button(c,350,365,455,430,"OPEN");}
@@ -418,7 +418,7 @@ public class GameView extends View {
         if(inCircle(x,y,840,478,38)){if(st>=25*RingLoadout.staminaCostMultiplier(ringSlots)&&dodge<=0){if(currentLoadTier()==EquipmentLoadout.LoadTier.OVERLOADED){setBanner("OVERLOADED — CHANGE YOUR GEAR");return true;}st-=25*RingLoadout.staminaCostMultiplier(ringSlots);float dir=left?-1f:right?1f:facing;dodge=.30f*EquipmentLoadout.rollDurationMultiplier(currentLoadTier());dodgeVelocity=dir*430f*EquipmentLoadout.rollSpeedMultiplier(currentLoadTier())*RingLoadout.rollSpeedMultiplier(ringSlots);invuln=Math.max(invuln,.30f*RingLoadout.dodgeInvulnerabilityMultiplier(ringSlots));resting=false;}return true;}
         if(inCircle(x,y,680,478,38)){resting=false;startAttack(true);return true;}
         if(inCircle(x,y,920,478,38)){resting=false;startAttack(false);return true;}
-        if(inCircle(x,y,900,386,31)&&flasks>0&&healCd<=0){flasks--;hp=Math.min(maxHp,hp+38f*RingLoadout.healingMultiplier(ringSlots));healCd=1;return true;}
+        if(inCircle(x,y,900,386,31)&&hasHomuraUtsuwa&&flasks>0&&healCd<=0){flasks--;hp=Math.min(maxHp,hp+38f*RingLoadout.healingMultiplier(ringSlots));healCd=1;return true;}
         if(inCircle(x,y,820,386,31)&&hasStabWindow()){criticalStab=.45f;startAttack(false);return true;}
         if(x>=750&&y>=18&&y<=86){cycleWeapon();return true;}
         if(y>350&&y<=445&&x>=350&&x<460){interactNearby();return true;}
