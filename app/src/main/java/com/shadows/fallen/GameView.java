@@ -31,7 +31,7 @@ public class GameView extends View {
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
     private EquipmentLoadout.LoadTier currentLoadTier(){return EquipmentLoadout.tier(armorSet,weapon,endurance);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=save.getInt("armor_set",0);ownedArmors=save.getInt("owned_armors",1)|1;maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=Math.max(0,Math.min(EquipmentLoadout.count()-1,save.getInt("armor_set",0)));ownedArmors=save.getInt("owned_armors",1)|1;maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -134,7 +134,7 @@ public class GameView extends View {
         boolean running=left||right;
         if(landing>0){fill(c,0x557b8790);c.drawOval(heroX-23,421,heroX+23,428,p);}
         PixelHeroSprites.draw(c,heroX,425,worldTime,running,facing<0,resting,attack,
-                heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab);
+                heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,currentLoadTier().ordinal(),jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab);
     }
     private void interactNearby(){
         if(Math.abs(heroX-88)<105){serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — REST AND LEVEL UP");return;}
@@ -164,7 +164,7 @@ public class GameView extends View {
         }else if(serviceMenu==4){
             for(int i=0;i<3;i++){int y=188+i*62;boolean found=FastTravelRegistry.isDiscovered(discoveredBonfires,i);boolean current=scene==i;round(c,265,y,695,y+50,6,current?0xff514332:found?0xff343e4b:0xff292d34);txt(c,FastTravelRegistry.name(i),282,y+30,17,found?0xffeee0cb:0xff777777);txt(c,current?"HERE":found?"TRAVEL":"UNKNOWN",590,y+30,13,current?0xffffd18a:found?0xffffc77b:0xff777777);}
         }else if(serviceMenu==5){
-            for(int i=0;i<EquipmentLoadout.count();i++){EquipmentLoadout.Armor a=EquipmentLoadout.armor(i);int y=188+i*62;boolean owned=(ownedArmors&(1<<i))!=0;boolean equipped=armorSet==i;round(c,265,y,695,y+50,6,equipped?0xff514332:owned?0xff343e4b:0xff292d34);txt(c,a.name+"  WT "+(int)a.weight+"  DEF "+(int)(a.physicalDefense*100)+"%",282,y+20,15,owned?0xffeee0cb:0xff777777);txt(c,equipped?"EQUIPPED":owned?"EQUIP":a.cost+" SOULS",282,y+39,11,equipped?0xffffd18a:0xffffc77b);}
+            for(int i=0;i<EquipmentLoadout.count();i++){EquipmentLoadout.Armor a=EquipmentLoadout.armor(i);int y=188+i*62;boolean owned=(ownedArmors&(1<<i))!=0;boolean equipped=armorSet==i;round(c,265,y,695,y+50,6,equipped?0xff514332:owned?0xff343e4b:0xff292d34);txt(c,a.name+"  WT "+(int)a.weight+"  DEF "+(int)(a.physicalDefense*100)+"%",282,y+20,15,owned?0xffeee0cb:0xff777777);txt(c,a.passive,282,y+39,10,0xffbcae9a);txt(c,equipped?"EQUIPPED":owned?"EQUIP":a.cost+" SOULS",590,y+30,11,equipped?0xffffd18a:0xffffc77b);}
         }else if(serviceMenu==2){
             round(c,265,190,695,248,6,0xff343e4b);txt(c,"EMBER FLASK  +1 CHARGE (MAX 5)",282,216,16,0xffeee0cb);txt(c,"75 SOULS",600,216,14,0xffffc77b);
             round(c,265,260,695,318,6,0xff343e4b);txt(c,"RESTORE HEALTH + STAMINA",282,286,16,0xffeee0cb);txt(c,"45 SOULS",600,286,14,0xffffc77b);
