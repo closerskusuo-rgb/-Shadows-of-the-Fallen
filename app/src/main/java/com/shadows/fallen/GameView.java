@@ -252,26 +252,32 @@ public class GameView extends View {
         if(recoil>0){fill(c,0x88ffffff);c.drawCircle(x,y-75*z,recoil+12*z,p);}
     }
     private void drawGuardianPose(Canvas c,Foe f,float x,float y,float z){
-        float wind=f.wind>0?Math.min(1f,(1f-f.wind)/.92f):0f;
+        float wind=f.wind>0?Math.min(1f,(1f-f.wind)/(f.phaseTwo?.62f:.92f)):0f;
         float lift=f.wind>0?wind*30:0;
         float strike=f.active>0?(float)Math.sin((1f-f.active/.22f)*Math.PI)*24:0;
-        line(c,x+12*z,y-65*z,x+35*z+lift+strike,y-104*z+strike*.25f,7*z,0xff8d7658);
-        line(c,x+35*z+lift,y-104*z,x+66*z+lift,y-119*z,4*z,0xffb29a70);
+        float settle=f.recover>0?(f.recover/.62f)*13f:0f;
+        line(c,x+12*z,y-65*z,x+35*z+lift+strike,y-104*z+strike*.25f+settle,7*z,0xff8d7658);
+        line(c,x+35*z+lift,y-104*z+settle,x+66*z+lift,y-119*z+settle,4*z,0xffb29a70);
         round(c,x-29*z,y-74*z,x-5*z,y-42*z,5,0xff655b4d);
         if(f.phaseTwo){line(c,x-28*z,y-70*z,x-5*z,y-47*z,3,0xffc18b54);line(c,x-5*z,y-70*z,x-28*z,y-47*z,3,0xffc18b54);}
     }
     private void drawAbbotPose(Canvas c,Foe f,float x,float y,float z){
-        float swing=f.wind>0?(float)Math.sin((1f-f.wind)*Math.PI)*22:0;
+        float wind=f.wind>0?Math.min(1f,(1f-f.wind)/(f.phaseTwo?1.18f:.82f)):0f;
+        float swing=f.wind>0?(float)Math.sin(wind*Math.PI)*22:0;
         float chainWhip=f.active>0?(float)Math.sin((1f-f.active/.34f)*Math.PI*2)*34:0;
-        line(c,x+8*z,y-59*z,x+45*z+swing+chainWhip,y-89*z,6*z,0xff987b53);
-        line(c,x+45*z+swing,y-89*z,x+62*z+swing,y-76*z,3,0xff987b53);
+        float settle=f.recover>0?(f.recover/.78f)*18f:0f;
+        line(c,x+8*z,y-59*z,x+45*z+swing+chainWhip,y-89*z+settle,6*z,0xff987b53);
+        line(c,x+45*z+swing,y-89*z+settle,x+62*z+swing,y-76*z+settle,3,0xff987b53);
         fill(c,0xff68a9a4);c.drawCircle(x+7*z,y-105*z,7*z,p);
         if(f.phaseTwo){fill(c,0x6676d8d1);c.drawCircle(x,y-10,30+(float)Math.sin(worldTime*5)*5,p);}
     }
     private void drawGeneralPose(Canvas c,Foe f,float x,float y,float z){
-        float beat=f.wind>0?(float)Math.sin((1f-f.wind)*Math.PI*1.5f):0;
+        float windDuration=(f.attackCount%3==2)?.82f:.48f;
+        float wind=f.wind>0?Math.max(0f,Math.min(1f,1f-f.wind/windDuration)):0f;
+        float beat=f.wind>0?(float)Math.sin(wind*Math.PI*1.5f):0;
         float activeCut=f.active>0?(float)Math.sin((1f-f.active/.16f)*Math.PI)*.75f:0;
-        float angle=(f.attackCount%3==0?-.9f:f.attackCount%3==1?.45f:-.35f)+activeCut;
+        float recoveryGuard=f.recover>0?(f.recover/.42f)*.22f:0f;
+        float angle=(f.attackCount%3==0?-.9f:f.attackCount%3==1?.45f:-.35f)+activeCut+recoveryGuard;
         float reach=54+Math.abs(beat)*20;
         float ex=x+Math.round((float)Math.cos(angle)*reach),ey=y-70*z+Math.round((float)Math.sin(angle)*reach);
         line(c,x+12*z,y-66*z,ex,ey,7*z,0xffb0b6b8);
