@@ -17,13 +17,13 @@ final class PixelHeroSprites {
         while(true){block(c,x1,y1,1,1,color);if(x1==x2&&y1==y2)break;int e=2*err;if(e>-dy){err-=dy;x1+=sx;}if(e<dx){err+=dx;y1+=sy;}}
     }
     static void draw(Canvas c,float x,float baseline,float time,boolean running,boolean facingLeft,
-                     boolean resting,float attack,float attackDuration,float dodge,
+                     boolean resting,float attack,float attackDuration,float dodge,int loadTier,
                      float jumpHeight,float jumpVelocity,float landing,boolean jumpAttack,float criticalStab){
         c.save();
         c.translate(x-16*P,baseline-jumpHeight-40*P);
         if(facingLeft){c.translate(32*P,0);c.scale(-1,1);}
         if(resting) seated(c,x,baseline,time);
-        else if(dodge>0) runFrame(c,x,baseline,2);
+        else if(dodge>0) rollFrame(c,dodge,loadTier);
         else if(criticalStab>0) criticalStabFrame(c,criticalStab);
         else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
         else if(jumpHeight>0&&jumpVelocity>250f) jumpTakeoffFrame(c);
@@ -125,6 +125,29 @@ final class PixelHeroSprites {
         stroke(c,progress<.5f?29:26,progress<.5f?8:5,progress<.5f?37:35,progress<.5f?1:15,0xffd0d7dc);
         if(progress>.25f&&progress<.8f)stroke(c,28,5,37,9,0xffaebec9);
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void rollFrame(Canvas c,float timer,int loadTier){
+        int phase=((int)(timer*24f))&1;
+        if(loadTier==EquipmentLoadout.LoadTier.LIGHT.ordinal()){
+            baseTorso(c,16,40,4);
+            block(c,8,27,7,7,0xff202936);block(c,17,28,7,7,0xff202936);
+            stroke(c,8,17,3,22,0xff303b49);stroke(c,22,17,28,21,0xff303b49);
+            stroke(c,22,24,31,22+phase,0xff9c744b);stroke(c,31,22+phase,37,17+phase,0xffd0d7dc);
+            block(c,1,21,6,2,0xff87343a);block(c,0,23,5,5,0xff51262e);
+        }else if(loadTier==EquipmentLoadout.LoadTier.HEAVY.ordinal()){
+            baseTorso(c,16,41,-3);
+            block(c,6,27,10,8,0xff202936);block(c,17,28,10,8,0xff202936);
+            block(c,4,35,12,3,0xff77736c);block(c,17,35,12,3,0xff77736c);
+            stroke(c,8,18,5,24,0xff303b49);stroke(c,23,17,26,24,0xff303b49);
+            stroke(c,22,23,28,25,0xff9c744b);stroke(c,28,25,35,20,0xffd0d7dc);
+            block(c,1,22,6,2,0xff87343a);block(c,0,24,5,5,0xff51262e);
+        }else{
+            baseTorso(c,16,40,1);
+            block(c,7,28,9,8,0xff202936);block(c,17,28,9,8,0xff202936);
+            stroke(c,8,17,4,23,0xff303b49);stroke(c,22,17,27,23,0xff303b49);
+            stroke(c,22,23,29,24,0xff9c744b);stroke(c,29,24,36,19,0xffd0d7dc);
+            block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+        }
     }
     private static void criticalStabFrame(Canvas c,float timer){
         float progress=1f-Math.max(0,Math.min(1,timer/.42f));
