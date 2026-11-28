@@ -1,4 +1,5 @@
-Build status: THREE-STAGE CONTENT UPDATE COMMITTED; APK NOT COMPILED OR DEVICE-TESTED.
-Includes: consistent Nameless Ronin visual treatment, nine regular enemy variants, three stage bosses with phase-two transitions, and stage-specific backgrounds.
-Reason: this workspace does not have Android SDK/android.jar or a Gradle executable.
-Next verification: run GitHub Actions Android APK workflow, then test touch controls and boss encounters on an Android device.
+Build status: EXPLORATION UPDATE COMMITTED; APK NOT YET VERIFIED.
+Added two optional interactable chests per stage: one treasure chest and one Mimic chest. Treasure grants stage-scaled souls and can restore one flask; Mimics awaken as enemies when opened.
+Existing milestone: three stages, three stage bosses, enemy families, touch combat controls, checkpoints, healing and soul persistence.
+Current limitation: visuals remain Canvas-drawn prototype shapes, not final pixel-art sprite assets; boss move sets and level traversal still need refinement.
+Next verification: GitHub Actions Android APK build, followed by install/device playtest. Do not treat this build as release-ready until both checks pass.
