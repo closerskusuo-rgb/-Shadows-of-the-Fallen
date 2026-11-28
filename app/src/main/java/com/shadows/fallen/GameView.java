@@ -1,0 +1,69 @@
+package com.shadows.fallen;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.MotionEvent;
+import android.view.View;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Original three-stage 2D samurai action prototype. */
+public class GameView extends View {
+    private static final int W=960,H=540;
+    private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final SharedPreferences save;
+    private final List<Foe> foes=new ArrayList<>();
+    private long last=System.nanoTime();
+    private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,attackCd=0,healCd=0,hitStop=0,worldTime=0;
+    private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0;
+    private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,parry=false,bossAwake=false;
+    private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
+    private Foe boss;
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;spawnScene();}
+    private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
+    private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
+    private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
+    private void line(Canvas c,float a,float b,float d,float e,float sw,int col){fill(c,col);p.setStrokeWidth(sw);p.setStrokeCap(Paint.Cap.ROUND);c.drawLine(a,b,d,e,p);}
+    private void txt(Canvas c,String s,float x,float y,float z,int col){fill(c,col);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(z);c.drawText(s,x,y,p);}
+    private boolean isBoss(int k){return k==4||k==5||k==6;}
+    private void spawnScene(){
+        foes.clear();heroX=150;hp=100;st=100;dead=false;won=false;flasks=3;bossAwake=false;boss=null;
+        if(scene==0){foes.add(new Foe(470,48,11,"HOLLOW PEASANT",0));foes.add(new Foe(690,68,16,"ASHEN GUARD",1));foes.add(new Foe(900,42,13,"BELL HUSK",7));boss=new Foe(1160,300,22,"THE HOLLOW GUARDIAN",4);setBanner("ASHEN OUTSKIRTS — THE VILLAGE THAT WAITS");}
+        else if(scene==1){foes.add(new Foe(450,72,15,"DROWNED ACOLYTE",8));foes.add(new Foe(680,60,13,"TIDE WRAITH",2));foes.add(new Foe(900,86,19,"SHRINE LEECH",9));boss=new Foe(1160,360,24,"THE DROWNED ABBOT",5);setBanner("SUNKEN TEMPLE — THE PRAYER BENEATH THE WATER");}
+        else{foes.add(new Foe(450,58,17,"BELLBOUND ARCHER",10));foes.add(new Foe(680,100,22,"IRON PENITENT",3));foes.add(new Foe(900,76,18,"ASHEN DUELIST",1));boss=new Foe(1160,440,26,"THE ASHEN GENERAL",6);setBanner("BELL TOWER — THE LAST ORDER");}
+        foes.add(boss);
+    }
+    private void setBanner(String s){banner=s;bannerT=3.2f;}
+    @Override protected void onDraw(Canvas raw){super.onDraw(raw);sx=getWidth()/(float)W;sy=getHeight()/(float)H;Canvas c=raw;c.save();c.scale(sx,sy);long now=System.nanoTime();float dt=Math.min(.033f,(now-last)/1e9f);last=now;if(started&&!dead&&!won)update(dt);drawWorld(c);c.restore();postInvalidateDelayed(16);}
+    private void update(float dt){
+        worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);st=Math.min(100,st+18*dt);
+        if(left)heroX-=210*dt;if(right)heroX+=210*dt;heroX=Math.max(45,Math.min(1250,heroX));cam=Math.max(0,Math.min(380,heroX-430));
+        for(Foe f:foes){if(f.hp<=0)continue;boolean b=isBoss(f.kind);if(b&&!bossAwake)continue;float ad=Math.abs(heroX-f.x);f.flash=Math.max(0,f.flash-dt);f.wind=Math.max(0,f.wind-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);if(f.stun>0){f.wind=0;continue;}
+            float reach=b?(f.kind==5?215:132):(f.kind==10?260:f.kind==3?92:f.kind==2?72:78);
+            if(ad>reach+10)f.x+=Math.signum(heroX-f.x)*f.speed*dt;else if(f.cool<=0&&f.wind<=0)f.wind=b?(f.kind==5?1f:f.kind==6?.56f:.88f):(f.kind==10?.9f:f.kind==2?.42f:.58f);
+            if(f.wind>0&&f.wind<.17f&&f.cool<=0){f.cool=b?(f.kind==6?1f:1.55f):(f.kind==10?1.75f:1.25f);if(ad<reach+34&&dodge<=0&&invuln<=0){if(parry){f.stun=b?.95f:.72f;f.wind=0;f.hp=Math.max(0,f.hp-(b?28:18));souls+=b?8:4;hitStop=.08f;setBanner("PERFECT PARRY");}else{hp-=f.damage;invuln=.68f;if(hp<=0)fall();}}}
+            if(b&&f.hp<f.max*.55f&&!f.phaseTwo){f.phaseTwo=true;f.speed*=1.35f;f.damage+=5;f.cool=.55f;setBanner(f.kind==4?"THE WARD SPLINTERS — PHASE II":f.kind==5?"THE CENSER BREAKS — PHASE II":"THE GENERAL REMEMBERS — PHASE II");}
+        }
+        if(!bossAwake){boolean adds=false;for(Foe f:foes)if(!isBoss(f.kind)&&f.hp>0)adds=true;if(!adds){bossAwake=true;setBanner(boss.name+" — BOSS ENCOUNTER");}}
+        if(attack>0)for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<(heavy?132:100)&&f.flash<=0){f.hp=Math.max(0,f.hp-(heavy?46:25));f.flash=.34f;f.stun=.24f;hitStop=.045f;if(f.hp==0){souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}
+        boolean clear=true;for(Foe f:foes)if(f.hp>0)clear=false;if(clear){if(scene<2){scene++;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();}else{won=true;banked+=souls;save.edit().putInt("souls",banked).apply();setBanner("THE BELL IS SILENT");}}
+    }
+    private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
+    private void drawWorld(Canvas c){rect(c,0,0,W,H,0xff101522);rect(c,0,235,W,425,0xff202838);fill(c,0xffbd8760);c.drawCircle(785,100,42,p);for(int i=0;i<9;i++){float x=i*150-((cam*.22f)%150);rect(c,x,230+(i%3)*-22,x+90,425,0xff171e2b);}
+        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);
+        if(!started)overlay(c,"SHADOWS OF THE FALLEN","A ronin walks where the bells have died.","TAP TO BEGIN");if(dead)overlay(c,"YOU HAVE FALLEN","Lost souls: half remain at the shrine.","TAP TO RISE");if(won)overlay(c,"THE BELL IS SILENT","The road beyond the tower remains unseen.","TAP TO RETURN");if(bannerT>0&&started&&!dead&&!won){round(c,300,105,660,151,7,0xbb090d14);txt(c,banner,330,135,22,0xffe9d7bb);}}
+    private void drawGround(Canvas c){if(scene==0){rect(c,0,425,1500,540,0xff17130f);for(int i=0;i<8;i++){float x=170+i*165;rect(c,x,350,x+70,425,0xff29232a);rect(c,x+8,320,x+16,370,0xff40332e);}}else if(scene==1){rect(c,0,425,1500,540,0xff10252b);rect(c,0,410,1500,425,0xff28515a);for(int i=0;i<10;i++){float x=i*145;rect(c,x,330,x+95,425,0xff1a343c);fill(c,0x6658c5c0);c.drawCircle(x+50,375,7+(float)Math.sin(worldTime*3+i)*2,p);}}else{rect(c,0,425,1500,540,0xff211b18);for(int i=0;i<9;i++){float x=i*165;rect(c,x,230,x+110,425,0xff30272a);rect(c,x+15,205,x+28,255,0xff766047);}}}
+    private void drawShrine(Canvas c){rect(c,65,365,110,425,0xff51413a);rect(c,56,355,120,367,0xffa56b36);fill(c,0xffffa33d);c.drawCircle(88,344,9+(float)Math.sin(worldTime*5)*2,p);}
+    private void drawHero(Canvas c){float x=heroX,y=425;if(invuln>0&&((int)(worldTime*18)%2==0))return;rect(c,x-13,y-34,x-3,y,0xff202630);rect(c,x+4,y-34,x+14,y,0xff202630);rect(c,x-17,y-73,x+17,y-32,0xff303b49);for(int i=0;i<4;i++)line(c,x-15,y-66+i*8,x+15,y-66+i*8,2,0xff65707a);rect(c,x-20,y-57,x+20,y-51,0xff842f32);rect(c,x-17,y-79,x+17,y-72,0xffa13b38);line(c,x-12,y-78,x-31,y-52,8,0xff672b31);line(c,x-31,y-52,x-24,y-35,5,0xff672b31);line(c,x-16,y-68,x-24,y-45,7,0xff303b49);line(c,x+15,y-68,x+23,y-49,7,0xff303b49);round(c,x-11,y-103,x+11,y-81,3,0xffb28a72);rect(c,x-15,y-106,x+15,y-99,0xff222a35);rect(c,x-12,y-110,x+12,y-105,0xff59616a);line(c,x,y-111,x+2,y-126,3,0xffa98b5a);line(c,x+2,y-126,x+13,y-120,3,0xffa98b5a);line(c,x-13,y-47,x-38,y-24,5,0xff3c2728);line(c,x+13,y-65,x+42+(attack>0?50:0),y-88-(heavy?20:0),3,0xffd6dce0);line(c,x+12,y-64,x+21,y-69,5,0xff9c744b);if(attack>0){fill(c,0x99f4df9b);c.drawCircle(x+70,y-78,heavy?48:32,p);}}
+    private void drawFoe(Canvas c,Foe f){if(f.hp<=0)return;float x=f.x,y=425;int col;switch(f.kind){case 1:col=0xff58616a;break;case 2:col=0xff4e8790;break;case 3:col=0xff78604a;break;case 4:col=0xff4a4549;break;case 5:col=0xff3b6970;break;case 6:col=0xff33465c;break;case 7:col=0xff806b5b;break;case 8:col=0xff4b6863;break;case 9:col=0xff403b32;break;case 10:col=0xff78613f;break;default:col=0xff98534b;}float z=f.kind==3||isBoss(f.kind)?1.35f:1;rect(c,x-17*z,y-82*z,x+17*z,y-24,col);fill(c,f.kind==2||f.kind==5?0xffa5d1cb:0xffb78a70);c.drawCircle(x,y-96*z,isBoss(f.kind)?22:14,p);if(f.kind==4)line(c,x+8,y-68,x+43,y-120,6,0xff8d7658);else if(f.kind==5){line(c,x+10,y-55,x+55,y-91,5,0xff987b53);fill(c,0xff68a9a4);c.drawCircle(x+7,y-105,5,p);}else if(f.kind==6)line(c,x+14,y-65,x+58,y-112,6,0xffb0b6b8);else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}else line(c,x-5,y-68,x-45,y-90,4,0xffc6c5c1);if(f.wind>0){fill(c,isBoss(f.kind)&&f.kind==5?0x8864c5c5:0x88e58a55);c.drawCircle(x,y-75,36+(float)Math.sin(worldTime*18)*6,p);}if(f.flash>0){fill(c,0x99ffffff);c.drawCircle(x,y-70,25,p);}if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}}
+    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"FLASK "+flasks,28,132,14,0xffd1b78f);}
+    private void drawControls(Canvas c){button(c,55,450,145,525,"◀");button(c,155,450,245,525,"▶");button(c,585,450,685,525,"PARRY");button(c,690,450,785,525,"DODGE");button(c,790,450,920,525,"SLASH");button(c,470,450,575,525,"HEAVY");button(c,850,365,920,430,"HEAL");}
+    private void button(Canvas c,float l,float t,float r,float b,String s){round(c,l,t,r,b,12,0xaa252b36);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xff82715d);c.drawRoundRect(new RectF(l,t,r,b),12,12,p);p.setStyle(Paint.Style.FILL);txt(c,s,l+14,t+45,19,0xfff0dfc7);}
+    private void overlay(Canvas c,String a,String b,String d){rect(c,0,0,W,H,0xdd080a10);txt(c,a,255,220,43,0xffe8d5bc);txt(c,b,245,270,21,0xffc5b6a2);round(c,350,320,610,380,10,0xff7b4a2e);txt(c,d,390,357,22,0xffffe3bf);}
+    @Override public boolean onTouchEvent(MotionEvent e){float x=e.getX()/sx,y=e.getY()/sy;int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_POINTER_DOWN){if(!started){started=true;return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}if(y>445&&x<150)left=true;else if(y>445&&x<260)right=true;else if(y>445&&x>580&&x<690){if(st>=20){st-=20;parry=true;}}else if(y>445&&x>690&&x<790){if(st>=25){st-=25;dodge=.42f;heroX+=heroX<(boss==null?700:boss.x)?-75:75;invuln=Math.max(invuln,.38f);}}else if(y>445&&x>455&&x<585){if(st>=30&&attackCd<=0){st-=30;attackCd=.72f;attack=.28f;heavy=true;}}else if(y>445&&x>=790){if(st>=18&&attackCd<=0){st-=18;attackCd=.38f;attack=.17f;heavy=false;}}else if(y>350&&x>840&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;}return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_POINTER_UP||a==MotionEvent.ACTION_CANCEL){left=false;right=false;parry=false;}return true;}
+    private static class Foe{float x,hp,max,damage,speed,wind,cool,flash,stun;int kind;String name;boolean phaseTwo=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:68;}}
+}
