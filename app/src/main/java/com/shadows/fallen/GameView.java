@@ -22,7 +22,8 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0;
-    private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;\n    private int leftPointer=-1,rightPointer=-1;
+    private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
+    private int leftPointer=-1,rightPointer=-1;
     private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
