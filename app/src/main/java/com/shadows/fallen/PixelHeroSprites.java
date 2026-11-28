@@ -26,7 +26,7 @@ final class PixelHeroSprites {
         else if(dodge>0) runFrame(c,x,baseline,2);
         else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
         else if(jumpHeight>0&&jumpVelocity>0) jumpTakeoffFrame(c);
-        else if(jumpHeight>0) jumpAirFrame(c);
+        else if(jumpHeight>0&&jumpVelocity<=0) jumpFallFrame(c);
         else if(landing>0) landingFrame(c);
         else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
         else if(running) runFrame(c,x,baseline,((int)(time*10))&3);
@@ -96,6 +96,14 @@ final class PixelHeroSprites {
         stroke(c,12,27,8,31,0xff202936);stroke(c,8,31,11,34,0xff202936);
         stroke(c,19,27,23,30,0xff202936);stroke(c,23,30,21,34,0xff202936);
         stroke(c,9,17,5,22,0xff303b49);stroke(c,22,17,25,22,0xff303b49);
+        stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void jumpFallFrame(Canvas c){
+        baseTorso(c,16,39,-2);
+        stroke(c,12,28,8,33,0xff202936);stroke(c,8,33,5,38,0xff202936);
+        stroke(c,19,28,23,33,0xff202936);stroke(c,23,33,27,38,0xff202936);
+        stroke(c,9,17,4,22,0xff303b49);stroke(c,22,17,26,22,0xff303b49);
         stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
     }
