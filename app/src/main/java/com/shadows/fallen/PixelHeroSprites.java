@@ -19,7 +19,8 @@ final class PixelHeroSprites {
     static void draw(Canvas c,float x,float baseline,float time,boolean running,boolean facingLeft,
                      boolean resting,float attack,float attackDuration,float dodge){
         c.save();
-        if(facingLeft){c.translate(x*2,0);c.scale(-1,1);}
+        c.translate(x-16*P,baseline-40*P);
+        if(facingLeft){c.translate(32*P,0);c.scale(-1,1);}
         if(resting) seated(c,x,baseline,time);
         else if(dodge>0) runFrame(c,x,baseline,2);
         else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
