@@ -368,7 +368,7 @@ public class GameView extends View {
         c.save();c.rotate(lean,x,y-60*z);
         if(isBoss(f.kind)){
             PixelBossSprites.draw(c,x,y,z,f.kind,worldTime,f.wind,f.windDuration,
-                    f.active,f.recover,f.flash,f.phaseTwo);
+                    f.active,f.recover,f.flash,f.phaseTwo,f.attackCount);
         }else{
             PixelEnemySprites.draw(c,x,y,z,f.kind,worldTime,stride,f.wind,f.active,f.flash);
         }
