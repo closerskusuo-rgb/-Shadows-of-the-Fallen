@@ -3,8 +3,8 @@
 Original Android Java 2D side-scrolling dark-fantasy samurai action game.
 
 ## Current content milestone
-- Three stages: Ashen Outskirts, Sunken Temple, and Bell Tower.
-- Nine regular enemy variants and three stage bosses: The Hollow Guardian, The Drowned Abbot, and The Ashen General.
+- Three opening playable regions currently represented in the prototype: Ashen Outskirts, Sunken Temple, and Bell Tower. These are the opening journeys of Chapters I–III, not a finalized total Stage count.
+- Nine core enemy variants and three main bosses currently specified: The Hollow Guardian, The Drowned Abbot, and The Ashen General.
 - Bosses have phase-two transitions; enemies have distinct attack ranges and wind-ups.
 - The Nameless Ronin has a locked visual identity: charcoal-indigo lamellar armor, faded crimson sash and torn mantle, broken-crescent kabuto, and one old katana.
 - Android Canvas rendering, landscape layout, touch controls, stamina, health, dodge, parry, heavy/light attacks, flasks, checkpoints and souls.
@@ -36,3 +36,7 @@ The loadout is capped at three katana variants: Worn Katana, Ashen Fang, and Moo
 
 ## Optional exploration content
 Sub-area enemy rosters, hidden Secret Areas, secret bosses, discovery conditions and exclusive rewards are documented in [EXPLORATION_BESTIARY.md](EXPLORATION_BESTIARY.md). These are design specifications; they are not yet represented as implemented gameplay content.
+
+
+## Stage identity standard
+The canonical hierarchy is Chapter → Stage → Sub-area / Secret Area. Every Stage must have a distinct visual, traversal, enemy, encounter, boss and narrative identity. Stage counts remain flexible and follow story pacing. See [STAGE_AND_ENEMY_DESIGN.md](STAGE_AND_ENEMY_DESIGN.md) for the production standard and opening campaign map.
