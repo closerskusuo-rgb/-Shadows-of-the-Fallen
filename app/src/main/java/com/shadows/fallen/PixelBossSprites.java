@@ -39,7 +39,7 @@ final class PixelBossSprites {
         canvas.save();
         canvas.translate(x-16*unit,baseline-(40-5*t)*unit);
         canvas.scale(scale,scale);
-        drawFrame(canvas,kind,9,false,elapsed);
+        drawFrame(canvas,kind,9,false,elapsed,0);
         canvas.restore();
     }
 
