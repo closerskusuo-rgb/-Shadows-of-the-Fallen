@@ -100,3 +100,12 @@ Bosses must never share a single attack pose or rhythm. The current Canvas runti
 Normal enemy families now have separate weapon/limb pose branches: peasant sickle, guard blade, Bell Husk dive posture, Tide Wraith spectral pulse, Leech crawl/grab silhouette, Acolyte ritual thrust, Bellbound Archer bow draw/aim line, and Iron Penitent overhead slam. Blind Monk and Temple Spirit retain their distinct ambient motion; a Lady Akari memory-echo silhouette has been added to the Bell Tower scene.
 
 **Honesty gate:** these are procedural Canvas poses and timing variations, not final pixel-art sprite sheets. Full hand-authored frame sequences, NPC dialogue/interaction, weapon-specific sprite overlays, and on-device combat validation are still outstanding. A boss is not considered finished until its tells, active frames, recovery, phase transition, and punish windows have been tested on an Android device.
+
+
+## Boss silhouette pass — 2026-11-28
+The runtime now renders the three bosses through separate silhouette routines instead of the shared generic body block:
+- **Hollow Guardian:** broad gate-captain plate, planted heavy stance, raised ward shield that rotates into the wind-up, broken-ward marks in phase II.
+- **Drowned Abbot:** floating ceremonial robe, hood and blindfold detail, moving censer glow, stronger spectral halo in phase II.
+- **Ashen General:** narrow royal-blue duelist profile, ivory cloak movement, restrained helmet line and phase-II cloak reveal.
+
+These are still procedural Canvas drawings. They improve boss readability and animation identity in the prototype, but do not replace final pixel-art frame sheets or device playtesting. Do not mark boss animation complete until each boss has tested idle, locomotion, telegraph, active attack, recovery, hit reaction, phase transition, stagger and death sequences.
