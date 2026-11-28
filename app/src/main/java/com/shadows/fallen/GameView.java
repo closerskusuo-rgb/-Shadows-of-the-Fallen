@@ -52,7 +52,7 @@ public class GameView extends View {
             if(b&&f.hp<f.max*.55f&&!f.phaseTwo){f.phaseTwo=true;f.speed*=1.35f;f.damage+=5;f.cool=.55f;setBanner(f.kind==4?"THE WARD SPLINTERS — PHASE II":f.kind==5?"THE CENSER BREAKS — PHASE II":"THE GENERAL REMEMBERS — PHASE II");}
         }
         if(!bossAwake){boolean adds=false;for(Foe f:foes)if(!isBoss(f.kind)&&f.hp>0)adds=true;if(!adds){bossAwake=true;setBanner(boss.name+" — BOSS ENCOUNTER");}}
-        if(attack>0&&!attackHitConsumed){for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<weaponProfile().reach&&f.flash<=0){KatanaLoadout.Profile wp=weaponProfile();f.hp=Math.max(0,f.hp-(heavy?wp.heavyDamage:wp.lightDamage));f.flash=.34f;f.stun=heavy?wp.stagger*.24f:.24f;hitStop=.045f;if(f.hp==0){souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}
+        if(attack>0&&!attackHitConsumed){for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<weaponProfile().reach&&f.flash<=0){KatanaLoadout.Profile wp=weaponProfile();f.hp=Math.max(0,f.hp-(heavy?wp.heavyDamage:wp.lightDamage));f.flash=.34f;f.stun=heavy?wp.stagger*.24f:.24f;hitStop=.045f;if(f.hp==0){souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}attackHitConsumed=true;}
         boolean clear=true;for(Foe f:foes)if(f.hp>0)clear=false;if(clear){if(scene<2){scene++;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();}else{won=true;banked+=souls;save.edit().putInt("souls",banked).apply();setBanner("THE BELL IS SILENT");}}
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
