@@ -24,7 +24,8 @@ final class PixelHeroSprites {
         if(facingLeft){c.translate(32*P,0);c.scale(-1,1);}
         if(resting) seated(c,x,baseline,time);
         else if(dodge>0) runFrame(c,x,baseline,2);
-        else if(criticalStab>0) criticalStabFrame(c,criticalStab);\n        else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
+        else if(criticalStab>0) criticalStabFrame(c,criticalStab);
+        else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
         else if(jumpHeight>0&&jumpVelocity>250f) jumpTakeoffFrame(c);
         else if(jumpHeight>0&&jumpVelocity>0) jumpAirFrame(c);
         else if(jumpHeight>0&&jumpVelocity<=0) jumpFallFrame(c);
@@ -125,7 +126,17 @@ final class PixelHeroSprites {
         if(progress>.25f&&progress<.8f)stroke(c,28,5,37,9,0xffaebec9);
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
     }
-    private static void criticalStabFrame(Canvas c,float timer){\n        float progress=1f-Math.max(0,Math.min(1,timer/.42f));\n        baseTorso(c,16,40,progress<.35f?2:progress<.75f?4:0);\n        block(c,10,29,6,10,0xff202936);block(c,18,29,6,10,0xff202936);\n        stroke(c,22,19,27,20,0xff9c744b);\n        int tip=progress<.35f?32:progress<.75f?42:35;\n        stroke(c,27,20,tip,20,0xffd0d7dc);\n        if(progress>.3f&&progress<.8f){stroke(c,33,16,42,16,0xffb9c8cf);stroke(c,33,24,42,24,0xffb9c8cf);}\n        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);\n    }\n    private static void seated(Canvas c,float x,float b,float t){
+    private static void criticalStabFrame(Canvas c,float timer){
+        float progress=1f-Math.max(0,Math.min(1,timer/.42f));
+        baseTorso(c,16,40,progress<.35f?2:progress<.75f?4:0);
+        block(c,10,29,6,10,0xff202936);block(c,18,29,6,10,0xff202936);
+        stroke(c,22,19,27,20,0xff9c744b);
+        int tip=progress<.35f?32:progress<.75f?42:35;
+        stroke(c,27,20,tip,20,0xffd0d7dc);
+        if(progress>.3f&&progress<.8f){stroke(c,33,16,42,16,0xffb9c8cf);stroke(c,33,24,42,24,0xffb9c8cf);}
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void seated(Canvas c,float x,float b,float t){
         int breath=(int)(Math.sin(t*1.6)*.35);
         // Kneeling at the flame, sword laid across the lap; mantle settles behind.
         block(c,5,22,8,10,0xff51262e);block(c,2,29,10,3,0xff702e35);
