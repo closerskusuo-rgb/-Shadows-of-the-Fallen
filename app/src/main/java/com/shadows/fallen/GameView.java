@@ -21,14 +21,14 @@ public class GameView extends View {
     private final List<Chest> chests=new ArrayList<>();
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
-    private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0;
+    private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
     private int leftPointer=-1,rightPointer=-1;
     private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -326,8 +326,8 @@ public class GameView extends View {
         if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}
         else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}
     }
-    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"FLASK "+flasks,28,132,14,0xffd1b78f);}
-    private void drawControls(Canvas c){circleButton(c,82,478,35,"◀");circleButton(c,180,478,35,"▶");circleButton(c,600,478,34,"JUMP");circleButton(c,680,478,34,"HEAVY");circleButton(c,760,478,34,"PARRY");circleButton(c,840,478,34,"DODGE");circleButton(c,920,478,34,"ATK");circleButton(c,900,386,27,"HEAL");if(hasStabWindow())circleButton(c,820,386,27,"STAB");button(c,350,365,455,430,"OPEN");}
+    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"FLASK "+flasks,28,132,14,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
+    private void unlockWeapon(KatanaLoadout.Weapon found){int bit=1<<found.ordinal();if((ownedWeapons&bit)==0){ownedWeapons|=bit;weapon=found;save.edit().putInt("weapons",ownedWeapons).putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("NEW KATANA — "+KatanaLoadout.profile(found).displayName.toUpperCase());}}\n    private void cycleWeapon(){KatanaLoadout.Weapon[] all=KatanaLoadout.Weapon.values();for(int i=1;i<=all.length;i++){KatanaLoadout.Weapon candidate=all[(weapon.ordinal()+i)%all.length];if((ownedWeapons&(1<<candidate.ordinal()))!=0){weapon=candidate;save.edit().putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("EQUIPPED — "+weaponProfile().displayName.toUpperCase());return;}}}\n    private void drawControls(Canvas c){circleButton(c,82,478,35,"◀");circleButton(c,180,478,35,"▶");circleButton(c,600,478,34,"JUMP");circleButton(c,680,478,34,"HEAVY");circleButton(c,760,478,34,"PARRY");circleButton(c,840,478,34,"DODGE");circleButton(c,920,478,34,"ATK");circleButton(c,900,386,27,"HEAL");if(hasStabWindow())circleButton(c,820,386,27,"STAB");button(c,350,365,455,430,"OPEN");}
     private void button(Canvas c,float l,float t,float r,float b,String s){round(c,l,t,r,b,12,0xaa252b36);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xff82715d);c.drawRoundRect(new RectF(l,t,r,b),12,12,p);p.setStyle(Paint.Style.FILL);txt(c,s,l+14,t+45,19,0xfff0dfc7);}
     private void circleButton(Canvas c,float x,float y,float radius,String label){fill(c,0xb51b222d);c.drawCircle(x,y,radius,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.2f);p.setColor(label.equals("STAB")?0xffffc46b:0xff8d7b63);c.drawCircle(x,y,radius-1,p);p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(label.length()>4?10:12);p.setColor(label.equals("STAB")?0xffffdfa1:0xfff0dfc7);c.drawText(label,x,y+4,p);p.setTextAlign(Paint.Align.LEFT);}
     private boolean inCircle(float x,float y,float cx,float cy,float radius){float dx=x-cx,dy=y-cy;return dx*dx+dy*dy<=radius*radius;}
@@ -350,7 +350,7 @@ public class GameView extends View {
         if(inCircle(x,y,920,478,38)){resting=false;startAttack(false);return true;}
         if(inCircle(x,y,900,386,31)&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;return true;}
         if(inCircle(x,y,820,386,31)&&hasStabWindow()){criticalStab=.45f;startAttack(false);return true;}
-        if(y>350&&y<=445&&x>=350&&x<460){interactNearby();return true;}
+        if(x>=750&&y>=18&&y<=86){cycleWeapon();return true;}\n        if(y>350&&y<=445&&x>=350&&x<460){interactNearby();return true;}
         return true;
     }
     private void startAttack(boolean useHeavy){
