@@ -182,15 +182,28 @@ public class GameView extends View {
         line(c,x-9+drift,402,x-18+drift,423,2,0x6678c9c2);
         line(c,x+9+drift,402,x+18+drift,423,2,0x6678c9c2);
     }
+    private void drawBossPhaseBurst(Canvas c,Foe f,float x,float y){
+        float t=1f-f.phaseFlash/.9f;float radius=18f+86f*t;
+        if(f.kind==4){
+            fill(c,0x66e6a36c);c.drawCircle(x-29,y-65,radius*.42f,p);
+            for(int i=0;i<5;i++){float a=-1.2f+i*.55f;float x1=x-28+(float)Math.cos(a)*radius*.3f;float y1=y-65+(float)Math.sin(a)*radius*.3f;float x2=x-28+(float)Math.cos(a)*radius*.72f;float y2=y-65+(float)Math.sin(a)*radius*.72f;line(c,x1,y1,x2,y2,3,0xffc68a57);}
+        }else if(f.kind==5){
+            fill(c,0x6676d8d1);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);c.drawCircle(x,y-55,radius,p);p.setStyle(Paint.Style.FILL);
+            line(c,x-radius,y-8,x+radius,y-8,4,0x9976d8d1);line(c,x-radius*.82f,y-18,x+radius*.82f,y-18,2,0x8876d8d1);
+        }else{
+            fill(c,0x66e0b66e);c.drawArc(x-radius,y-130,x+radius,y+15,190,155,false,p);
+            line(c,x-24,y-112,x+24,y-112,4,0xffd7c8b2);
+        }
+    }
     private void drawBossDeath(Canvas c,Foe f){
         float t=Math.min(1f,f.deathElapsed/1.65f);float x=f.x,y=425;float sink=38f*t;float fade=1f-t;
-        int alpha=(int)(255*fade);int armor=(alpha<<24)|(f.kind==6?0xff344b65:f.kind==5?0xff29494c:0xff4a4549);
+        int alpha=(int)(255*fade);int armor=(alpha<<24)|(f.kind==6?0x00344b65:f.kind==5?0x0029494c:0x004a4549);
         c.save();c.rotate((f.kind==6?1f:-1f)*t*24f,x,y-48);
         rect(c,x-25,y-88+sink,x+23,y-29+sink,armor);
-        fill(c,(alpha<<24)|0xff25272b);c.drawCircle(x,y-104+sink,17,p);
-        if(f.kind==4){round(c,x-48,y-86+sink,x-27,y-35+sink,4, (alpha<<24)|0xff766a58);line(c,x+16,y-65+sink,x+54,y-116+sink,6,(alpha<<24)|0xff9a815e);}
-        else if(f.kind==5){line(c,x+8,y-58+sink,x+52,y-86+sink,5,(alpha<<24)|0xff987b53);fill(c,(alpha<<24)|0xff68a9a4);c.drawCircle(x+58,y-80+sink,8,p);}
-        else{line(c,x+12,y-65+sink,x+65,y-100+sink,7,(alpha<<24)|0xffb0b6b8);line(c,x-20,y-75+sink,x-48,y-15+sink,5,(alpha<<24)|0xffc4b8a4);}
+        fill(c,(alpha<<24)|0x0025272b);c.drawCircle(x,y-104+sink,17,p);
+        if(f.kind==4){round(c,x-48,y-86+sink,x-27,y-35+sink,4, (alpha<<24)|0x00766a58);line(c,x+16,y-65+sink,x+54,y-116+sink,6,(alpha<<24)|0x009a815e);}
+        else if(f.kind==5){line(c,x+8,y-58+sink,x+52,y-86+sink,5,(alpha<<24)|0x00987b53);fill(c,(alpha<<24)|0x0068a9a4);c.drawCircle(x+58,y-80+sink,8,p);}
+        else{line(c,x+12,y-65+sink,x+65,y-100+sink,7,(alpha<<24)|0x00b0b6b8);line(c,x-20,y-75+sink,x-48,y-15+sink,5,(alpha<<24)|0x00c4b8a4);}
         c.restore();if(t<.8f){fill(c,((int)(100*(1f-t/.8f))<<24)|0xffc7a77b);c.drawCircle(x,y-118-sink,5+12*t,p);}
     }
     private void drawBossSilhouette(Canvas c,Foe f,float x,float y,float z,int col,float stride){
@@ -309,7 +322,7 @@ public class GameView extends View {
         if(f.active>0&&f.kind==5){fill(c,0x6676d8d1);c.drawOval(x-105,y-12,x+105,y+10,p);line(c,x-95,y-3,x+95,y-3,4,0x9976d8d1);}
         if(f.active>0&&f.kind==6){fill(c,0x66e0b66e);c.drawArc(x-75,y-140,x+100,y+15,195,125,false,p);}
         if(f.recover>0&&isBoss(f.kind)){float r=1f-Math.min(1f,f.recover/(f.kind==4?.62f:f.kind==5?.78f:.42f));fill(c,0x227f8b96);c.drawCircle(x,y-8,18+8*r,p);}
-        if(f.phaseFlash>0&&isBoss(f.kind)){fill(c,0x66ffd28a);c.drawCircle(x,y-75,48*(f.phaseFlash/.9f),p);}
+        if(f.phaseFlash>0&&isBoss(f.kind)){drawBossPhaseBurst(c,f,x,y);}
         if(f.flash>0){fill(c,0x99ffffff);c.drawCircle(x,y-70,25,p);}
         if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}
         else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}
