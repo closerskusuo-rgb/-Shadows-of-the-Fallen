@@ -22,13 +22,15 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
+    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0;
+    private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
     private int leftPointer=-1,rightPointer=-1;
     private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -36,7 +38,7 @@ public class GameView extends View {
     private void txt(Canvas c,String s,float x,float y,float z,int col){fill(c,col);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(z);c.drawText(s,x,y,p);}
     private boolean isBoss(int k){return k==4||k==5||k==6;}
     private void spawnScene(){
-        foes.clear();chests.clear();heroX=150;hp=100;st=100;dead=false;won=false;flasks=3;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
+        foes.clear();chests.clear();heroX=150;hp=maxHp;st=maxSt;dead=false;won=false;flasks=3;serviceMenu=0;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
         if(scene==0){foes.add(new Foe(470,48,11,"HOLLOW PEASANT",0));foes.add(new Foe(690,68,16,"ASHEN GUARD",1));foes.add(new Foe(900,42,13,"BELL HUSK",7));boss=new Foe(1160,300,22,"THE HOLLOW GUARDIAN",4);chests.add(new Chest(340,false));chests.add(new Chest(820,true));setBanner("ASHEN OUTSKIRTS — THE VILLAGE THAT WAITS");}
         else if(scene==1){foes.add(new Foe(450,72,15,"DROWNED ACOLYTE",8));foes.add(new Foe(680,60,13,"TIDE WRAITH",2));foes.add(new Foe(900,86,19,"SHRINE LEECH",9));boss=new Foe(1160,360,24,"THE DROWNED ABBOT",5);chests.add(new Chest(390,true));chests.add(new Chest(830,false));setBanner("SUNKEN TEMPLE — THE PRAYER BENEATH THE WATER");}
         else{foes.add(new Foe(450,58,17,"BELLBOUND ARCHER",10));foes.add(new Foe(680,100,22,"IRON PENITENT",3));foes.add(new Foe(900,76,18,"ASHEN DUELIST",1));boss=new Foe(1160,440,26,"THE ASHEN GENERAL",6);chests.add(new Chest(390,false));chests.add(new Chest(850,true));setBanner("BELL TOWER — THE LAST ORDER");}
@@ -45,7 +47,7 @@ public class GameView extends View {
     private void setBanner(String s){banner=s;bannerT=3.2f;}
     @Override protected void onDraw(Canvas raw){super.onDraw(raw);sx=getWidth()/(float)W;sy=getHeight()/(float)H;Canvas c=raw;c.save();c.scale(sx,sy);long now=System.nanoTime();float dt=Math.min(.033f,(now-last)/1e9f);last=now;if(started&&!dead&&!won)update(dt);drawWorld(c);c.restore();postInvalidateDelayed(16);}
     private void update(float dt){
-        worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);parryWindow=Math.max(0,parryWindow-dt);criticalStab=Math.max(0,criticalStab-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);landing=Math.max(0,landing-dt);st=Math.min(100,st+18*dt);
+        worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);parryWindow=Math.max(0,parryWindow-dt);criticalStab=Math.max(0,criticalStab-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);landing=Math.max(0,landing-dt);st=Math.min(maxSt,st+18*dt);
         if(jumpVelocity!=0||jumpHeight>0){jumpHeight+=jumpVelocity*dt;jumpVelocity-=1050f*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;landing=.18f;}}
         if(dodge>0){heroX+=dodgeVelocity*dt;resting=false;}else{dodgeVelocity=0;if(left){heroX-=210*dt;facing=-1;resting=false;}if(right){heroX+=210*dt;facing=1;resting=false;}}heroX=Math.max(45,Math.min(1250,heroX));cam=Math.max(0,Math.min(380,heroX-430));
         for(Foe f:foes){if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;}if(f.hp<=0)continue;boolean b=isBoss(f.kind);if(b&&!bossAwake)continue;float ad=Math.abs(heroX-f.x);f.flash=Math.max(0,f.flash-dt);f.wind=Math.max(0,f.wind-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);f.parryStagger=Math.max(0,f.parryStagger-dt);f.phaseFlash=Math.max(0,f.phaseFlash-dt);f.active=Math.max(0,f.active-dt);f.recover=Math.max(0,f.recover-dt);if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;continue;}if(f.hp<=0)continue;if(f.stun>0){f.wind=0;continue;}
@@ -79,12 +81,12 @@ public class GameView extends View {
             if(b&&f.hp<f.max*phaseGate&&!f.phaseTwo){f.phaseTwo=true;f.phaseFlash=.9f;f.speed*=1.35f;f.damage+=5;f.cool=.55f;setBanner(f.kind==4?"THE WARD SPLINTERS — PHASE II":f.kind==5?"THE CENSER BREAKS — PHASE II":"THE GENERAL REMEMBERS — PHASE II");}
         }
         if(!bossAwake){boolean adds=false;for(Foe f:foes)if(!isBoss(f.kind)&&f.hp>0)adds=true;if(!adds){bossAwake=true;setBanner(boss.name+" — BOSS ENCOUNTER");}}
-        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=heavy?wp.heavyDamage:wp.lightDamage;if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&((f.x-heroX)*facing>=-12)&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
+        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=(heavy?wp.heavyDamage:wp.lightDamage)*RpgProgression.damageMultiplier(strength,dexterity,weaponUpgrade);if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&((f.x-heroX)*facing>=-12)&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
         boolean clear=true;for(Foe f:foes)if(f.hp>0||f.deathTimer>0)clear=false;if(clear){if(scene<2){scene++;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();}else{won=true;banked+=souls;save.edit().putInt("souls",banked).apply();setBanner("THE BELL IS SILENT");}}
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
     private void drawWorld(Canvas c){rect(c,0,0,W,H,0xff101522);rect(c,0,235,W,425,0xff202838);fill(c,0xffbd8760);c.drawCircle(785,100,42,p);for(int i=0;i<9;i++){float x=i*150-((cam*.22f)%150);rect(c,x,230+(i%3)*-22,x+90,425,0xff171e2b);}
-        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Chest chest:chests)drawChest(c,chest);if(scene==0)drawBlindMonk(c,270);if(scene==1)drawTempleSpirit(c,1040);if(scene==2)drawAkariEcho(c,1040);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);
+        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Chest chest:chests)drawChest(c,chest);if(scene==0)drawBlindMonk(c,270);drawServiceNpcs(c);if(scene==1)drawTempleSpirit(c,1040);if(scene==2)drawAkariEcho(c,1040);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);if(serviceMenu>0)drawServiceMenu(c);
         if(!started)overlay(c,"SHADOWS OF THE FALLEN","A ronin walks where the bells have died.","TAP TO BEGIN");if(dead)overlay(c,"YOU HAVE FALLEN","Lost souls: half remain at the shrine.","TAP TO RISE");if(won)overlay(c,"THE BELL IS SILENT","The road beyond the tower remains unseen.","TAP TO RETURN");if(bannerT>0&&started&&!dead&&!won){round(c,300,105,660,151,7,0xbb090d14);txt(c,banner,330,135,22,0xffe9d7bb);}}
     private void openNearbyChest(){
         for(Chest chest:chests){
@@ -133,13 +135,61 @@ public class GameView extends View {
                 heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab);
     }
     private void interactNearby(){
+        if(Math.abs(heroX-88)<105){serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — REST AND LEVEL UP");return;}
+        if(Math.abs(heroX-520)<90){serviceMenu=2;setBanner("TRADER — THE LAST MERCHANT");return;}
+        if(Math.abs(heroX-760)<95){serviceMenu=3;setBanner("BLACKSMITH — TEMPER YOUR BLADE");return;}
+        if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
         if(Math.abs(heroX-88)<105){
             resting=!resting;left=false;right=false;attack=0;dodge=0;
-            if(resting){hp=100;st=100;flasks=3;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();setBanner("BONFIRE RESTORED — CHECKPOINT SET");}
+            if(resting){hp=maxHp;st=maxSt;flasks=3;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();setBanner("BONFIRE RESTORED — CHECKPOINT SET");}
             else setBanner("THE EMBER WAITS");
             return;
         }
         openNearbyChest();
+    }
+    private void drawServiceNpcs(Canvas c){
+        float bob=(float)Math.sin(worldTime*2.2f)*2f;
+        drawServiceNpc(c,520,0xff6b5746,0xffc5a16b,"TRADER",bob);
+        drawServiceNpc(c,760,0xff414c5b,0xff9b8060,"SMITH",bob);
+    }
+    private void drawServiceNpc(Canvas c,float x,int robe,int accent,String label,float bob){
+        round(c,x-17,365+bob,x+17,424,6,robe);fill(c,0xffb18a73);c.drawCircle(x,350+bob,13,p);
+        rect(c,x-15,342+bob,x+15,350+bob,0xff292a30);line(c,x+10,380+bob,x+28,407+bob,4,accent);
+        round(c,x-39,325+bob,x+39,340+bob,5,0xaa171b22);txt(c,label,x-28,336+bob,11,0xffffd8a5);
+    }
+    private void drawServiceMenu(Canvas c){
+        rect(c,0,0,W,H,0x9903070d);round(c,230,105,730,438,12,0xff202630);
+        txt(c,serviceMenu==1?"BONFIRE — LEVEL UP":serviceMenu==2?"TRADER — SUPPLIES":"BLACKSMITH — WEAPON TEMPERING",265,143,22,0xffffd9a7);
+        txt(c,"LEVEL "+level+"   SOULS "+souls,270,169,15,0xffd8c8b2);
+        if(serviceMenu==1){
+            String[] names={"VIGOR  +12 MAX HP","ENDURANCE  +8 MAX STAMINA","STRENGTH  +4% DAMAGE","DEXTERITY  +2% DAMAGE"};
+            for(int i=0;i<4;i++){int cost=RpgProgression.nextLevelCost(level);round(c,265,184+i*49,695,226+i*49,6,0xff343e4b);txt(c,names[i],282,210+i*49,16,0xffeee0cb);txt(c,"UP  "+cost,600,210+i*49,14,0xffffc77b);}
+        }else if(serviceMenu==2){
+            round(c,265,190,695,248,6,0xff343e4b);txt(c,"EMBER FLASK  +1 CHARGE (MAX 5)",282,216,16,0xffeee0cb);txt(c,"75 SOULS",600,216,14,0xffffc77b);
+            round(c,265,260,695,318,6,0xff343e4b);txt(c,"RESTORE HEALTH + STAMINA",282,286,16,0xffeee0cb);txt(c,"45 SOULS",600,286,14,0xffffc77b);
+        }else{
+            round(c,265,190,695,258,6,0xff343e4b);txt(c,"TEMPER KATANA  +8% DAMAGE",282,218,15,0xffeee0cb);txt(c,""+RpgProgression.weaponUpgradeCost(weaponUpgrade)+" SOULS",570,241,14,0xffffc77b);
+            txt(c,"WEAPON REFINEMENT  "+weaponUpgrade+"/5",282,291,15,0xffd6c4ad);
+        }
+        round(c,390,378,570,420,7,0xff765039);txt(c,"CLOSE",450,405,17,0xffffe4c2);
+    }
+    private void handleServiceTouch(float x,float y){
+        if(x>=380&&x<=580&&y>=370&&y<=430){serviceMenu=0;return;}
+        if(serviceMenu==1&&y>=180&&y<380){
+            int stat=Math.min(3,Math.max(0,(int)((y-184)/49)));int cost=RpgProgression.nextLevelCost(level);
+            if(souls<cost){setBanner("NOT ENOUGH SOULS");return;}
+            souls-=cost;level++;
+            if(stat==0){vigor++;maxHp=RpgProgression.maxHealth(vigor);hp=Math.min(maxHp,hp+12);}
+            else if(stat==1){endurance++;maxSt=RpgProgression.maxStamina(endurance);st=Math.min(maxSt,st+8);}
+            else if(stat==2)strength++;else dexterity++;
+            save.edit().putInt("vigor",vigor).putInt("endurance",endurance).putInt("strength",strength).putInt("dexterity",dexterity).apply();
+            setBanner("LEVEL UP — "+new String[]{"VIGOR","ENDURANCE","STRENGTH","DEXTERITY"}[stat]);return;
+        }
+        if(serviceMenu==2){
+            if(y>=185&&y<250){if(flasks>=5||souls<75){setBanner(flasks>=5?"FLASKS FULL":"NOT ENOUGH SOULS");return;}souls-=75;flasks++;setBanner("EMBER FLASK ACQUIRED");}
+            else if(y>=255&&y<325){if(souls<45){setBanner("NOT ENOUGH SOULS");return;}souls-=45;hp=maxHp;st=maxSt;setBanner("VITALITY RESTORED");}return;
+        }
+        if(serviceMenu==3&&y>=185&&y<270){int cost=RpgProgression.weaponUpgradeCost(weaponUpgrade);if(weaponUpgrade>=5){setBanner("WEAPON FULLY TEMPERED");return;}if(souls<cost){setBanner("NOT ENOUGH SOULS");return;}souls-=cost;weaponUpgrade++;save.edit().putInt("weapon_upgrade",weaponUpgrade).apply();setBanner("KATANA TEMPERED — +8% DAMAGE");}
     }
     private void drawBlindMonk(Canvas c,float x){
         float sway=(float)Math.sin(worldTime*1.35f)*2.2f;
@@ -328,7 +378,7 @@ public class GameView extends View {
         if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}
         else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}
     }
-    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"FLASK "+flasks,28,132,14,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
+    private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"LV "+level+"  SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"HP "+(int)hp+"/"+(int)maxHp+"  ST "+(int)st+"/"+(int)maxSt+"  FLASK "+flasks,28,132,13,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
     private void unlockWeapon(KatanaLoadout.Weapon found){int bit=1<<found.ordinal();if((ownedWeapons&bit)==0){ownedWeapons|=bit;weapon=found;save.edit().putInt("weapons",ownedWeapons).putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("NEW KATANA — "+KatanaLoadout.profile(found).displayName.toUpperCase());}}
     private void cycleWeapon(){KatanaLoadout.Weapon[] all=KatanaLoadout.Weapon.values();for(int i=1;i<=all.length;i++){KatanaLoadout.Weapon candidate=all[(weapon.ordinal()+i)%all.length];if((ownedWeapons&(1<<candidate.ordinal()))!=0){weapon=candidate;save.edit().putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("EQUIPPED — "+weaponProfile().displayName.toUpperCase());return;}}}
     private void drawControls(Canvas c){circleButton(c,82,478,35,"◀");circleButton(c,180,478,35,"▶");circleButton(c,600,478,34,"JUMP");circleButton(c,680,478,34,"HEAVY");circleButton(c,760,478,34,"PARRY");circleButton(c,840,478,34,"DODGE");circleButton(c,920,478,34,"ATK");circleButton(c,900,386,27,"HEAL");if(hasStabWindow())circleButton(c,820,386,27,"STAB");button(c,350,365,455,430,"OPEN");}
@@ -344,7 +394,7 @@ public class GameView extends View {
         if(action==MotionEvent.ACTION_MOVE){for(int i=0;i<e.getPointerCount();i++){int id=e.getPointerId(i);float px=e.getX(i)/sx,py=e.getY(i)/sy;if(id==leftPointer)left=inCircle(px,py,82,478,39);if(id==rightPointer)right=inCircle(px,py,180,478,39);}return true;}
         if(action!=MotionEvent.ACTION_DOWN&&action!=MotionEvent.ACTION_POINTER_DOWN)return true;
         float x=e.getX(index)/sx,y=e.getY(index)/sy;int id=e.getPointerId(index);
-        if(!started){started=true;return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}
+        if(!started){started=true;return true;}if(serviceMenu>0){handleServiceTouch(x,y);return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}
         if(inCircle(x,y,82,478,39)){left=true;leftPointer=id;resting=false;return true;}
         if(inCircle(x,y,180,478,39)){right=true;rightPointer=id;resting=false;return true;}
         if(inCircle(x,y,600,478,38)){resting=false;if(jumpHeight<=0&&landing<=0){jumpVelocity=455f;jumpAttack=false;}return true;}
@@ -352,7 +402,7 @@ public class GameView extends View {
         if(inCircle(x,y,840,478,38)){if(st>=25&&dodge<=0){st-=25;float dir=left?-1f:right?1f:facing;dodge=.30f;dodgeVelocity=dir*430f;invuln=Math.max(invuln,.30f);resting=false;}return true;}
         if(inCircle(x,y,680,478,38)){resting=false;startAttack(true);return true;}
         if(inCircle(x,y,920,478,38)){resting=false;startAttack(false);return true;}
-        if(inCircle(x,y,900,386,31)&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;return true;}
+        if(inCircle(x,y,900,386,31)&&flasks>0&&healCd<=0){flasks--;hp=Math.min(maxHp,hp+38);healCd=1;return true;}
         if(inCircle(x,y,820,386,31)&&hasStabWindow()){criticalStab=.45f;startAttack(false);return true;}
         if(x>=750&&y>=18&&y<=86){cycleWeapon();return true;}
         if(y>350&&y<=445&&x>=350&&x<460){interactNearby();return true;}
