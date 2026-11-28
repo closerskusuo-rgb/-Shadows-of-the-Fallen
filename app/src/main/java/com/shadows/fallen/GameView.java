@@ -182,6 +182,51 @@ public class GameView extends View {
         line(c,x-9+drift,402,x-18+drift,423,2,0x6678c9c2);
         line(c,x+9+drift,402,x+18+drift,423,2,0x6678c9c2);
     }
+    private void drawBossSilhouette(Canvas c,Foe f,float x,float y,float z,int col,float stride){
+        float wind=f.wind>0?Math.max(0,1f-f.wind/(f.kind==4?(f.phaseTwo?.62f:.92f):f.kind==5?(f.phaseTwo?1.18f:.82f):.82f)):0f;
+        float recoil=f.flash>0?3f:0f;
+        if(f.kind==4){
+            // Hollow Guardian: broad gate-captain armor, ward shield, heavy planted stance.
+            line(c,x-10*z,y-38*z,x-15*z-stride*.45f,y-2,11*z,0xff28272a);
+            line(c,x+10*z,y-38*z,x+15*z+stride*.45f,y-2,11*z,0xff28272a);
+            round(c,x-25*z,y-88*z,x+20*z,y-29*z,7*z,col);
+            round(c,x-31*z,y-82*z,x-19*z,y-45*z,4*z,0xff786b5b);
+            rect(c,x-21*z,y-78*z,x+18*z,y-69*z,0xff777064);
+            rect(c,x-21*z,y-57*z,x+18*z,y-49*z,0xff292b30);
+            fill(c,0xffc0a27b);c.drawCircle(x,y-103*z,19*z,p);
+            rect(c,x-19*z,y-108*z,x+19*z,y-96*z,0xff35343a);
+            line(c,x-13*z,y-109*z,x+13*z,y-109*z,3*z,0xffa88b5f);
+            // Shield lifts as the wind-up commits.
+            c.save();c.rotate(-wind*13f,x-27*z,y-64*z);
+            round(c,x-43*z,y-88*z,x-25*z,y-37*z,5*z,0xff766a58);
+            line(c,x-40*z,y-80*z,x-28*z,y-45*z,2*z,0xffc1a06b);c.restore();
+            if(f.phaseTwo){line(c,x-24*z,y-74*z,x-5*z,y-54*z,3*z,0xffc47b48);line(c,x-5*z,y-74*z,x-24*z,y-54*z,3*z,0xffc47b48);}
+        }else if(f.kind==5){
+            // Drowned Abbot: floating ceremonial robe, hood, and pulsing censer.
+            float floatY=(float)Math.sin(worldTime*3.1f)*5f;
+            round(c,x-23*z,y-82*z+floatY,x+23*z,y-18*z+floatY,12*z,0xff29494c);
+            line(c,x-17*z,y-64*z+floatY,x-30*z,y-8*z+floatY,8*z,0xff426d6b);
+            line(c,x+17*z,y-64*z+floatY,x+31*z,y-8*z+floatY,8*z,0xff426d6b);
+            fill(c,0xff8db9aa);c.drawCircle(x,y-103*z+floatY,17*z,p);
+            fill(c,0xff263c43);Path hood=new Path();hood.moveTo(x-19*z,y-102*z+floatY);hood.quadTo(x-17*z,y-129*z+floatY,x,y-126*z+floatY);hood.quadTo(x+18*z,y-127*z+floatY,x+19*z,y-102*z+floatY);hood.close();c.drawPath(hood,p);
+            line(c,x-9*z,y-100*z+floatY,x+9*z,y-100*z+floatY,3*z,0xffc5d0bd);
+            fill(c,0xff6bb9b2);c.drawCircle(x+7*z,y-10*z+floatY,9*z+(float)Math.sin(worldTime*7)*2,p);
+            if(f.phaseTwo){fill(c,0x5578d9d1);c.drawCircle(x,y-54*z+floatY,34*z+(float)Math.sin(worldTime*5)*5,p);}
+        }else{
+            // Ashen General: narrow duelist profile, royal-blue plate and moving cloak.
+            line(c,x-9*z,y-38*z,x-13*z-stride,y-2,8*z,0xff25272b);
+            line(c,x+9*z,y-38*z,x+14*z+stride,y-2,8*z,0xff25272b);
+            rect(c,x-18*z,y-83*z,x+17*z,y-28*z,0xff344b65);
+            line(c,x-14*z,y-73*z,x-32*z-stride,y-29*z,7*z,0xffc4b8a4);
+            line(c,x+14*z,y-73*z,x+26*z+stride,y-34*z,6*z,0xff344b65);
+            rect(c,x-16*z,y-58*z,x+16*z,y-51*z,0xffa18a6d);
+            fill(c,0xffb7a18b);c.drawCircle(x,y-103*z,17*z,p);
+            rect(c,x-17*z,y-109*z,x+17*z,y-100*z,0xff252c38);
+            line(c,x-12*z,y-112*z,x+12*z,y-112*z,3*z,0xffc4b28e);
+            if(f.phaseTwo){line(c,x-26*z,y-76*z,x-39*z,y-20*z,5*z,0xffc9bca9);line(c,x+23*z,y-75*z,x+36*z,y-19*z,4*z,0xffc9bca9);}
+        }
+        if(recoil>0){fill(c,0x88ffffff);c.drawCircle(x,y-75*z,recoil+12*z,p);}
+    }
     private void drawGuardianPose(Canvas c,Foe f,float x,float y,float z){
         float wind=f.wind>0?Math.min(1f,(1f-f.wind)/.92f):0f;
         float lift=f.wind>0?wind*30:0;
@@ -218,14 +263,18 @@ public class GameView extends View {
         switch(f.kind){case 1:col=0xff58616a;break;case 2:col=0xff4e8790;break;case 3:col=0xff78604a;break;case 4:col=0xff4a4549;break;case 5:col=0xff3b6970;break;case 6:col=0xff33465c;break;case 7:col=0xff806b5b;break;case 8:col=0xff4b6863;break;case 9:col=0xff403b32;break;case 10:col=0xff78613f;break;case 11:col=0xff60443b;break;default:col=0xff98534b;}
         float lean=f.wind>0?(float)Math.sin(Math.min(1f,f.wind)*Math.PI)*7f:0f;
         c.save();c.rotate(lean,x,y-60*z);
-        rect(c,x-17*z,y-82*z,x+17*z,y-24,col);
-        // Distinct limb cycles make locomotion visible instead of a static colored block.
-        line(c,x-9*z,y-37*z,x-12*z-stride,y-3,7*z,0xff25272b);
-        line(c,x+9*z,y-37*z,x+12*z+stride,y-3,7*z,0xff25272b);
-        line(c,x-13*z,y-70*z,x-25*z-stride,y-49*z,6*z,col);
-        line(c,x+13*z,y-70*z,x+25*z+stride,y-49*z,6*z,col);
-        fill(c,f.kind==2||f.kind==5?0xffa5d1cb:0xffb78a70);
-        c.drawCircle(x,y-96*z,isBoss(f.kind)?22:14,p);
+        if(isBoss(f.kind)){
+            drawBossSilhouette(c,f,x,y,z,col,stride);
+        }else{
+            rect(c,x-17*z,y-82*z,x+17*z,y-24,col);
+            // Distinct limb cycles make locomotion visible instead of a static colored block.
+            line(c,x-9*z,y-37*z,x-12*z-stride,y-3,7*z,0xff25272b);
+            line(c,x+9*z,y-37*z,x+12*z+stride,y-3,7*z,0xff25272b);
+            line(c,x-13*z,y-70*z,x-25*z-stride,y-49*z,6*z,col);
+            line(c,x+13*z,y-70*z,x+25*z+stride,y-49*z,6*z,col);
+            fill(c,f.kind==2?0xffa5d1cb:0xffb78a70);
+            c.drawCircle(x,y-96*z,14,p);
+        }
         if(f.kind==4){drawGuardianPose(c,f,x,y,z);}
         else if(f.kind==5){drawAbbotPose(c,f,x,y,z);}
         else if(f.kind==6){drawGeneralPose(c,f,x,y,z);}
