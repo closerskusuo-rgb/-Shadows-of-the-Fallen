@@ -139,12 +139,6 @@ public class GameView extends View {
         if(Math.abs(heroX-520)<90){serviceMenu=2;setBanner("TRADER — THE LAST MERCHANT");return;}
         if(Math.abs(heroX-760)<95){serviceMenu=3;setBanner("BLACKSMITH — TEMPER YOUR BLADE");return;}
         if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
-        if(Math.abs(heroX-88)<105){
-            resting=!resting;left=false;right=false;attack=0;dodge=0;
-            if(resting){hp=maxHp;st=maxSt;flasks=3;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();setBanner("BONFIRE RESTORED — CHECKPOINT SET");}
-            else setBanner("THE EMBER WAITS");
-            return;
-        }
         openNearbyChest();
     }
     private void drawServiceNpcs(Canvas c){
