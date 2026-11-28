@@ -22,7 +22,7 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,attackCd=0,healCd=0,hitStop=0,worldTime=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0;
-    private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,parry=false,bossAwake=false,attackHitConsumed=false;
+    private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,parry=false,bossAwake=false,attackHitConsumed=false,resting=false;
     private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
@@ -45,7 +45,7 @@ public class GameView extends View {
     @Override protected void onDraw(Canvas raw){super.onDraw(raw);sx=getWidth()/(float)W;sy=getHeight()/(float)H;Canvas c=raw;c.save();c.scale(sx,sy);long now=System.nanoTime();float dt=Math.min(.033f,(now-last)/1e9f);last=now;if(started&&!dead&&!won)update(dt);drawWorld(c);c.restore();postInvalidateDelayed(16);}
     private void update(float dt){
         worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);st=Math.min(100,st+18*dt);
-        if(left)heroX-=210*dt;if(right)heroX+=210*dt;heroX=Math.max(45,Math.min(1250,heroX));cam=Math.max(0,Math.min(380,heroX-430));
+        if(left||right)resting=false;if(left)heroX-=210*dt;if(right)heroX+=210*dt;heroX=Math.max(45,Math.min(1250,heroX));cam=Math.max(0,Math.min(380,heroX-430));
         for(Foe f:foes){if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;}if(f.hp<=0)continue;boolean b=isBoss(f.kind);if(b&&!bossAwake)continue;float ad=Math.abs(heroX-f.x);f.flash=Math.max(0,f.flash-dt);f.wind=Math.max(0,f.wind-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);f.phaseFlash=Math.max(0,f.phaseFlash-dt);f.active=Math.max(0,f.active-dt);f.recover=Math.max(0,f.recover-dt);if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;continue;}if(f.hp<=0)continue;if(f.stun>0){f.wind=0;continue;}
             float reach=b?(f.kind==5?215:132):(f.kind==10?260:f.kind==3?92:f.kind==2?72:78);
             if(ad>reach+10)f.x+=Math.signum(heroX-f.x)*f.speed*dt;else if(f.cool<=0&&f.wind<=0){
@@ -104,44 +104,20 @@ public class GameView extends View {
         }
     }
     private void drawGround(Canvas c){if(scene==0){rect(c,0,425,1500,540,0xff17130f);for(int i=0;i<8;i++){float x=170+i*165;rect(c,x,350,x+70,425,0xff29232a);rect(c,x+8,320,x+16,370,0xff40332e);}}else if(scene==1){rect(c,0,425,1500,540,0xff10252b);rect(c,0,410,1500,425,0xff28515a);for(int i=0;i<10;i++){float x=i*145;rect(c,x,330,x+95,425,0xff1a343c);fill(c,0x6658c5c0);c.drawCircle(x+50,375,7+(float)Math.sin(worldTime*3+i)*2,p);}}else{rect(c,0,425,1500,540,0xff211b18);for(int i=0;i<9;i++){float x=i*165;rect(c,x,230,x+110,425,0xff30272a);rect(c,x+15,205,x+28,255,0xff766047);}}}
-    private void drawShrine(Canvas c){rect(c,65,365,110,425,0xff51413a);rect(c,56,355,120,367,0xffa56b36);fill(c,0xffffa33d);c.drawCircle(88,344,9+(float)Math.sin(worldTime*5)*2,p);}
+    private void drawShrine(Canvas c){rect(c,65,365,110,425,0xff51413a);rect(c,56,355,120,367,0xffa56b36);float flame= (float)Math.sin(worldTime*9)*2;fill(c,0xffffa33d);c.drawOval(80-flame,330,96+flame,351,p);fill(c,0xffffe3a0);c.drawOval(83+flame*.4f,337,93-flame*.4f,351,p);fill(c,0x66ff9a38);c.drawCircle(88,344,18+(float)Math.sin(worldTime*5)*2,p);}
     private void drawHero(Canvas c){
-        float x=heroX, stride=(left||right)?(float)Math.sin(worldTime*13f)*5f:0f;
-        float bob=(left||right)?Math.abs((float)Math.sin(worldTime*13f))*2f:(float)Math.sin(worldTime*2.2f)*1.2f;
-        float y=425+bob;
-        if(invuln>0&&((int)(worldTime*18)%2==0))return;
-        c.save();
-        if(dodge>0){c.translate(x,y);c.scale(.88f,.72f);c.translate(-x,-y);}
-        line(c,x-7,y-35,x-11-stride,y-2,9,0xff202630);
-        line(c,x+7,y-35,x+11+stride,y-2,9,0xff202630);
-        rect(c,x-17,y-73,x+17,y-32,0xff303b49);
-        for(int i=0;i<4;i++)line(c,x-15,y-66+i*8,x+15,y-66+i*8,2,0xff65707a);
-        rect(c,x-20,y-57,x+20,y-51,0xff842f32);
-        rect(c,x-17,y-79,x+17,y-72,0xffa13b38);
-        line(c,x-12,y-78,x-31-(left?4:right?8:0),y-52,8,0xff672b31);
-        line(c,x-31-(left?4:right?8:0),y-52,x-24,y-35,5,0xff672b31);
-        line(c,x-16,y-68,x-24-stride,y-45,7,0xff303b49);
-        line(c,x+15,y-68,x+23+stride,y-49,7,0xff303b49);
-        round(c,x-11,y-103,x+11,y-81,3,0xffb28a72);
-        rect(c,x-15,y-106,x+15,y-99,0xff222a35);
-        rect(c,x-12,y-110,x+12,y-105,0xff59616a);
-        line(c,x,y-111,x+2,y-126,3,0xffa98b5a);
-        line(c,x+2,y-126,x+13,y-120,3,0xffa98b5a);
-        if(attack>0){
-            float duration=heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration;
-            float phase=duration>0?attack/duration:0;
-            float swing=heavy?(-1.15f+phase*1.8f):(-.85f+phase*1.5f);
-            c.save();c.rotate((float)Math.toDegrees(swing),x+15,y-64);
-            line(c,x+15,y-64,x+57,y-98,4,0xffd6dce0);
-            line(c,x+15,y-64,x+23,y-69,6,0xff9c744b);
-            c.restore();
-            fill(c,heavy?0x66f4df9b:0x55d7e8ed);
-            c.drawArc(x+23,y-112,x+126,y-23,heavy?205:225,heavy?105:78,false,p);
-        }else{
-            line(c,x+15,y-64,x+42,y-91,3,0xffd6dce0);
-            line(c,x+12,y-64,x+21,y-69,5,0xff9c744b);
+        boolean running=left||right;
+        PixelHeroSprites.draw(c,heroX,425,worldTime,running,left,resting,attack,
+                heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge);
+    }
+    private void interactNearby(){
+        if(Math.abs(heroX-88)<105){
+            resting=!resting;left=false;right=false;attack=0;dodge=0;
+            if(resting){hp=100;st=100;flasks=3;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();setBanner("BONFIRE RESTORED — CHECKPOINT SET");}
+            else setBanner("THE EMBER WAITS");
+            return;
         }
-        c.restore();
+        openNearbyChest();
     }
     private void drawBlindMonk(Canvas c,float x){
         float sway=(float)Math.sin(worldTime*1.35f)*2.2f;
@@ -334,7 +310,7 @@ public class GameView extends View {
     private void drawControls(Canvas c){button(c,55,450,145,525,"◀");button(c,155,450,245,525,"▶");button(c,585,450,685,525,"PARRY");button(c,690,450,785,525,"DODGE");button(c,790,450,920,525,"SLASH");button(c,470,450,575,525,"HEAVY");button(c,850,365,920,430,"HEAL");button(c,350,450,455,525,"OPEN");}
     private void button(Canvas c,float l,float t,float r,float b,String s){round(c,l,t,r,b,12,0xaa252b36);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xff82715d);c.drawRoundRect(new RectF(l,t,r,b),12,12,p);p.setStyle(Paint.Style.FILL);txt(c,s,l+14,t+45,19,0xfff0dfc7);}
     private void overlay(Canvas c,String a,String b,String d){rect(c,0,0,W,H,0xdd080a10);txt(c,a,255,220,43,0xffe8d5bc);txt(c,b,245,270,21,0xffc5b6a2);round(c,350,320,610,380,10,0xff7b4a2e);txt(c,d,390,357,22,0xffffe3bf);}
-    @Override public boolean onTouchEvent(MotionEvent e){float x=e.getX()/sx,y=e.getY()/sy;int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_POINTER_DOWN){if(!started){started=true;return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}if(y>445&&x<150)left=true;else if(y>445&&x<260)right=true;else if(y>445&&x>580&&x<690){if(st>=20){st-=20;parry=true;}}else if(y>445&&x>690&&x<790){if(st>=25){st-=25;dodge=.42f;heroX+=heroX<(boss==null?700:boss.x)?-75:75;invuln=Math.max(invuln,.38f);}}else if(y>445&&x>455&&x<585){if(st>=weaponProfile().heavyStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.heavyStamina;attackCd=wp.heavyDuration+wp.heavyRecovery;attack=wp.heavyDuration;attackHitConsumed=false;heavy=true;}}else if(y>445&&x>=790){if(st>=weaponProfile().lightStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.lightStamina;attackCd=wp.lightDuration+wp.lightRecovery;attack=wp.lightDuration;attackHitConsumed=false;heavy=false;}}else if(y>350&&x>840&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;}else if(y>445&&x>345&&x<460){openNearbyChest();}return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_POINTER_UP||a==MotionEvent.ACTION_CANCEL){left=false;right=false;parry=false;}return true;}
+    @Override public boolean onTouchEvent(MotionEvent e){float x=e.getX()/sx,y=e.getY()/sy;int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_POINTER_DOWN){if(!started){started=true;return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}if(y>445&&x<150){left=true;resting=false;}else if(y>445&&x<260){right=true;resting=false;}else if(y>445&&x>580&&x<690){if(st>=20){st-=20;parry=true;}}else if(y>445&&x>690&&x<790){if(st>=25){st-=25;dodge=.42f;heroX+=heroX<(boss==null?700:boss.x)?-75:75;invuln=Math.max(invuln,.38f);}}else if(y>445&&x>455&&x<585){resting=false;if(st>=weaponProfile().heavyStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.heavyStamina;attackCd=wp.heavyDuration+wp.heavyRecovery;attack=wp.heavyDuration;attackHitConsumed=false;heavy=true;}}else if(y>445&&x>=790){resting=false;if(st>=weaponProfile().lightStamina&&attackCd<=0){KatanaLoadout.Profile wp=weaponProfile();st-=wp.lightStamina;attackCd=wp.lightDuration+wp.lightRecovery;attack=wp.lightDuration;attackHitConsumed=false;heavy=false;}}else if(y>350&&x>840&&flasks>0&&healCd<=0){flasks--;hp=Math.min(100,hp+38);healCd=1;}else if(y>445&&x>345&&x<460){interactNearby();}return true;}if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_POINTER_UP||a==MotionEvent.ACTION_CANCEL){left=false;right=false;parry=false;}return true;}
     private static class Chest{float x;boolean mimic,opened;Chest(float x,boolean mimic){this.x=x;this.mimic=mimic;}}
     private static class Foe{float x,hp,max,damage,speed,wind,windDuration,cool,flash,stun,phaseFlash,active,recover,deathTimer,deathElapsed;int kind,attackCount;String name;boolean phaseTwo=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:k==11?82:68;}}
 }
