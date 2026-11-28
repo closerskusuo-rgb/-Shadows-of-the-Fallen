@@ -22,7 +22,7 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
-    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0;
+    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1;
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
     private int leftPointer=-1,rightPointer=-1;
@@ -30,7 +30,7 @@ public class GameView extends View {
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -38,6 +38,7 @@ public class GameView extends View {
     private void txt(Canvas c,String s,float x,float y,float z,int col){fill(c,col);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(z);c.drawText(s,x,y,p);}
     private boolean isBoss(int k){return k==4||k==5||k==6;}
     private void spawnScene(){
+        discoveredBonfires=FastTravelRegistry.discover(discoveredBonfires,Math.max(0,Math.min(2,scene)));save.edit().putInt("discovered_bonfires",discoveredBonfires).apply();
         foes.clear();chests.clear();heroX=150;hp=maxHp;st=maxSt;dead=false;won=false;flasks=3;serviceMenu=0;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
         if(scene==0){foes.add(new Foe(470,48,11,"HOLLOW PEASANT",0));foes.add(new Foe(690,68,16,"ASHEN GUARD",1));foes.add(new Foe(900,42,13,"BELL HUSK",7));boss=new Foe(1160,300,22,"THE HOLLOW GUARDIAN",4);chests.add(new Chest(340,false));chests.add(new Chest(820,true));setBanner("ASHEN OUTSKIRTS — THE VILLAGE THAT WAITS");}
         else if(scene==1){foes.add(new Foe(450,72,15,"DROWNED ACOLYTE",8));foes.add(new Foe(680,60,13,"TIDE WRAITH",2));foes.add(new Foe(900,86,19,"SHRINE LEECH",9));boss=new Foe(1160,360,24,"THE DROWNED ABBOT",5);chests.add(new Chest(390,true));chests.add(new Chest(830,false));setBanner("SUNKEN TEMPLE — THE PRAYER BENEATH THE WATER");}
@@ -153,11 +154,14 @@ public class GameView extends View {
     }
     private void drawServiceMenu(Canvas c){
         rect(c,0,0,W,H,0x9903070d);round(c,230,105,730,438,12,0xff202630);
-        txt(c,serviceMenu==1?"BONFIRE — LEVEL UP":serviceMenu==2?"TRADER — SUPPLIES":"BLACKSMITH — WEAPON TEMPERING",265,143,22,0xffffd9a7);
+        txt(c,serviceMenu==1?"BONFIRE — LEVEL UP":serviceMenu==2?"TRADER — SUPPLIES":serviceMenu==3?"BLACKSMITH — WEAPON TEMPERING":"BONFIRE — FAST TRAVEL",265,143,22,0xffffd9a7);
         txt(c,"LEVEL "+level+"   SOULS "+souls,270,169,15,0xffd8c8b2);
         if(serviceMenu==1){
+            round(c,575,148,695,176,5,0xff765039);txt(c,"TRAVEL",605,168,13,0xffffe4c2);
             String[] names={"VIGOR  +12 MAX HP","ENDURANCE  +8 MAX STAMINA","STRENGTH  +4% DAMAGE","DEXTERITY  +2% DAMAGE"};
             for(int i=0;i<4;i++){int cost=RpgProgression.nextLevelCost(level);round(c,265,184+i*49,695,226+i*49,6,0xff343e4b);txt(c,names[i],282,210+i*49,16,0xffeee0cb);txt(c,"UP  "+cost,600,210+i*49,14,0xffffc77b);}
+        }else if(serviceMenu==4){
+            for(int i=0;i<3;i++){int y=188+i*62;boolean found=FastTravelRegistry.isDiscovered(discoveredBonfires,i);boolean current=scene==i;round(c,265,y,695,y+50,6,current?0xff514332:found?0xff343e4b:0xff292d34);txt(c,FastTravelRegistry.name(i),282,y+30,17,found?0xffeee0cb:0xff777777);txt(c,current?"HERE":found?"TRAVEL":"UNKNOWN",590,y+30,13,current?0xffffd18a:found?0xffffc77b:0xff777777);}
         }else if(serviceMenu==2){
             round(c,265,190,695,248,6,0xff343e4b);txt(c,"EMBER FLASK  +1 CHARGE (MAX 5)",282,216,16,0xffeee0cb);txt(c,"75 SOULS",600,216,14,0xffffc77b);
             round(c,265,260,695,318,6,0xff343e4b);txt(c,"RESTORE HEALTH + STAMINA",282,286,16,0xffeee0cb);txt(c,"45 SOULS",600,286,14,0xffffc77b);
@@ -169,6 +173,8 @@ public class GameView extends View {
     }
     private void handleServiceTouch(float x,float y){
         if(x>=380&&x<=580&&y>=370&&y<=430){serviceMenu=0;return;}
+        if(serviceMenu==1&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=4;return;}
+        if(serviceMenu==4&&y>=180&&y<370){int destination=Math.min(2,Math.max(0,(int)((y-188)/62)));if(!FastTravelRegistry.isDiscovered(discoveredBonfires,destination)){setBanner("BONFIRE NOT YET DISCOVERED");return;}if(destination==scene){setBanner("YOU ARE ALREADY HERE");return;}scene=destination;checkpoint=destination;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();serviceMenu=0;setBanner("TRAVELLED TO "+FastTravelRegistry.name(destination).toUpperCase());return;}
         if(serviceMenu==1&&y>=180&&y<380){
             int stat=Math.min(3,Math.max(0,(int)((y-184)/49)));int cost=RpgProgression.nextLevelCost(level);
             if(souls<cost){setBanner("NOT ENOUGH SOULS");return;}
