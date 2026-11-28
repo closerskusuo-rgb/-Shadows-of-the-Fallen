@@ -53,6 +53,7 @@ public final class RingLoadout {
     }
     public static float staminaRecoveryMultiplier(int[] s){return has(s,3)?1.12f:1f;}
     public static float movementMultiplier(int[] s){return has(s,2)?1.06f:1f;}
+    public static float rollSpeedMultiplier(int[] s){return has(s,2)?1.08f:1f;}
     public static float parryWindowMultiplier(int[] s){return has(s,8)?1.12f:1f;}
     public static float dodgeInvulnerabilityMultiplier(int[] s){return has(s,9)?1.10f:1f;}
     public static float soulsMultiplier(int[] s){return has(s,7)?1.12f:1f;}
