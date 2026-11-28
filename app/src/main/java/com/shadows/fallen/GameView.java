@@ -286,7 +286,7 @@ public class GameView extends View {
         if(f.phaseTwo){line(c,x-20*z,y-113*z,x+20*z,y-113*z,3,0xffd7c8b2);}
     }
     private void drawFoe(Canvas c,Foe f){
-        if(f.hp<=0){if(isBoss(f.kind)&&f.deathTimer>0){drawBossDeath(c,f); }return;}
+        if(f.hp<=0){if(isBoss(f.kind)&&f.deathTimer>0){PixelBossSprites.drawDeath(c,f.x,425,1.35f,f.kind,f.deathElapsed); }return;}
         float x=f.x, phase=worldTime*(f.kind==2||f.kind==5?5.5f:7.5f);
         float stride=f.wind>0?0:(float)Math.sin(phase)*2.8f;
         float bob=(float)Math.sin(phase*0.5f)*1.8f;
@@ -298,7 +298,8 @@ public class GameView extends View {
         float lean=f.wind>0?(float)Math.sin(Math.min(1f,f.wind)*Math.PI)*7f:0f;
         c.save();c.rotate(lean,x,y-60*z);
         if(isBoss(f.kind)){
-            drawBossSilhouette(c,f,x,y,z,col,stride);
+            PixelBossSprites.draw(c,x,y,z,f.kind,worldTime,f.wind,f.windDuration,
+                    f.active,f.recover,f.flash,f.phaseTwo);
         }else{
             rect(c,x-17*z,y-82*z,x+17*z,y-24,col);
             // Distinct limb cycles make locomotion visible instead of a static colored block.
@@ -309,12 +310,7 @@ public class GameView extends View {
             fill(c,f.kind==2?0xffa5d1cb:0xffb78a70);
             c.drawCircle(x,y-96*z,14,p);
         }
-        if(f.kind==4){drawGuardianPose(c,f,x,y,z);}
-        else if(f.kind==5){drawAbbotPose(c,f,x,y,z);}
-        else if(f.kind==6){drawGeneralPose(c,f,x,y,z);}
-        else if(f.kind==5){line(c,x+10,y-55,x+55,y-91,5,0xff987b53);fill(c,0xff68a9a4);c.drawCircle(x+7,y-105,5,p);}
-        else if(f.kind==6){line(c,x+14,y-65,x+58,y-112,6,0xffb0b6b8);}
-        else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);line(c,x+48,y-102,x+25,y-110,2,0xffc8a36b);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
+        if(!isBoss(f.kind)&&f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);line(c,x+48,y-102,x+25,y-110,2,0xffc8a36b);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
         else if(f.kind==11){line(c,x-16,y-82,x-30,y-103,5,0xffc8a58b);line(c,x+16,y-82,x+30,y-103,5,0xffc8a58b);fill(c,0xffe2b85c);c.drawCircle(x-7,y-99,3,p);c.drawCircle(x+7,y-99,3,p);}
         else if(f.kind==9){line(c,x-15,y-30,x-35,y-10,7,0xff211f1d);line(c,x+15,y-30,x+34,y-9,7,0xff211f1d);fill(c,0xff9b8060);for(int i=0;i<4;i++)line(c,x-12+i*8,y-46,x-18+i*9,y-29,2,0xffb7a17d);}
         else if(f.kind==8){line(c,x+12,y-66,x+52,y-78,4,0xff9b8060);line(c,x+52,y-78,x+58,y-75,2,0xffd2c1a2);}
