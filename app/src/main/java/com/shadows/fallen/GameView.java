@@ -152,7 +152,7 @@ public class GameView extends View {
     private void drawTempleSpirit(Canvas c,float x){
         float drift=(float)Math.sin(worldTime*1.7f)*5f;
         float alpha=0x55+(int)((Math.sin(worldTime*2.4f)+1)*22);
-        fill(c,(alpha<<24)|0xff78c9c2);
+        fill(c,(((int)alpha)<<24)|0xff78c9c2);
         c.drawOval(x-13+drift,335,x+13+drift,370,p);
         c.drawOval(x-22+drift,362,x+22+drift,416,p);
         fill(c,0x998fe8df);c.drawCircle(x-5+drift,350,2,p);c.drawCircle(x+5+drift,350,2,p);
