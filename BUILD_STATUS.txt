@@ -1,0 +1,4 @@
+Build status: THREE-STAGE CONTENT UPDATE COMMITTED; APK NOT COMPILED OR DEVICE-TESTED.
+Includes: consistent Nameless Ronin visual treatment, nine regular enemy variants, three stage bosses with phase-two transitions, and stage-specific backgrounds.
+Reason: this workspace does not have Android SDK/android.jar or a Gradle executable.
+Next verification: run GitHub Actions Android APK workflow, then test touch controls and boss encounters on an Android device.
