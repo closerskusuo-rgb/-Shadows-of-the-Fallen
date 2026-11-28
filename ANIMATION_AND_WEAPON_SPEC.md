@@ -118,3 +118,14 @@ Runtime Foe state now tracks a distinct active-strike window and recovery beat f
 - **Ashen General:** odachi follow-through arc with a short, sharp active window; compact duel recovery.
 
 These are procedural timing and pose layers, not completed hand-drawn sprite animation. Boss encounter acceptance still requires on-device verification of telegraph clarity, hit timing, dodge/parry fairness, recovery punish windows, and phase transitions.
+
+
+
+## Boss animation pass — defeat and phase transition update (2026-11-28)
+The Canvas prototype now keeps defeated bosses visible for a dedicated death beat before the stage advances. Each boss has a different fall direction and weapon/prop silhouette during the defeat sequence:
+- Hollow Guardian sinks with its ward shield and naginata.
+- Drowned Abbot collapses with the censer-chain and fading water light.
+- Ashen General falls as the odachi and ivory cloak trail away.
+Phase-transition effects are now boss-specific: fractured ward shards for the Guardian, expanding water/bell rings for the Abbot, and a sweeping amber arc/helmet reveal for the General.
+
+These remain procedural runtime animation passes. They are not final hand-authored pixel-art sprite sheets. The remaining completion gate is to author and integrate full frame-by-frame sprite atlases, verify all attack active/recovery timings against gameplay, and pass Android compilation plus on-device playtesting. Do not label boss animation production complete until those gates pass.
