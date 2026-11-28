@@ -18,7 +18,7 @@ Run `gradle --no-daemon :app:assembleDebug` from the project root.
 The APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Honest status
-This is an expanded prototype source milestone. Java syntax was checked with local Android API stubs, but the Android APK has not yet been built or tested on a physical device. GitHub Actions is configured to build a debug APK after the project source is pushed.
+This is an expanded prototype source milestone. The Android APK has not yet been built or tested on a physical device, and source compilation still needs CI verification. GitHub Actions is configured to build a debug APK after the project source is pushed.
 
 
 ## Current exploration update
