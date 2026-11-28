@@ -109,3 +109,12 @@ The runtime now renders the three bosses through separate silhouette routines in
 - **Ashen General:** narrow royal-blue duelist profile, ivory cloak movement, restrained helmet line and phase-II cloak reveal.
 
 These are still procedural Canvas drawings. They improve boss readability and animation identity in the prototype, but do not replace final pixel-art frame sheets or device playtesting. Do not mark boss animation complete until each boss has tested idle, locomotion, telegraph, active attack, recovery, hit reaction, phase transition, stagger and death sequences.
+
+
+## Boss strike and recovery animation pass — 2026-11-28
+Runtime Foe state now tracks a distinct active-strike window and recovery beat for boss attacks, separate from wind-up. Dedicated Canvas cues are emitted only during the active beat:
+- **Hollow Guardian:** naginata strike extension and a broad amber sweep arc; longer planted recovery.
+- **Drowned Abbot:** censer-chain whip and wide low twin-waterline pulse; longest ritual recovery.
+- **Ashen General:** odachi follow-through arc with a short, sharp active window; compact duel recovery.
+
+These are procedural timing and pose layers, not completed hand-drawn sprite animation. Boss encounter acceptance still requires on-device verification of telegraph clarity, hit timing, dodge/parry fairness, recovery punish windows, and phase transitions.
