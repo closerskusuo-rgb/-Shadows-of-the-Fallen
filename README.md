@@ -24,3 +24,7 @@ This is an expanded prototype source milestone. The Android APK has not yet been
 ## Current exploration update
 Each of the three stages now contains an optional treasure chest and a Mimic chest. Use the on-screen OPEN control while standing close to a chest. Treasure grants souls and may restore a flask; Mimics awaken and must be defeated.
 See [CONTENT_BIBLE.md](CONTENT_BIBLE.md) for the locked lore, stage encounters and exploration rules.
+
+
+## Combat difficulty standard
+The intended difficulty is based on readable telegraphs, stamina commitment, punishable recovery, distinct boss phases, and optional high-risk Mimic encounters. See [DIFFICULTY_AND_COMBAT.md](DIFFICULTY_AND_COMBAT.md). This is the design target; current prototype combat still needs implementation and device playtesting to meet it.
