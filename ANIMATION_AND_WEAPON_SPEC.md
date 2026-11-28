@@ -87,3 +87,16 @@ Story NPCs and non-hostile spirits are included in the animation pass; they must
 
 ## Current implementation checkpoint
 The Canvas prototype now has procedural movement/pose motion for the ronin and enemy families, an animated Blind Monk presence in the Ashen Outskirts, a drifting Temple Spirit in the Sunken Temple, and a breathing/twitching Mimic chest tell. These are runtime placeholder animations built from Canvas primitives. They are not final pixel-art sprite sheets, do not yet include full NPC dialogue/action sequences, and have not been device-tested. Dedicated sprite sheets and complete boss signature animation sequences remain required.
+
+
+## Boss-specific motion pass — implementation checkpoint (2026-11-28)
+
+Bosses must never share a single attack pose or rhythm. The current Canvas runtime now branches into dedicated signature poses and attack rhythms:
+
+- **The Hollow Guardian:** shield-forward brace and naginata lift; phase II visibly breaks the ward and shortens the wind-up. Its attacks are deliberate, heavy, and leave a recovery beat.
+- **The Drowned Abbot:** censer-chain swing with a lateral sweep; phase II uses a longer ritual wind-up and spectral twin floor-wave lanes. The arena cue is low and horizontal rather than the Guardian's overhead weapon tell.
+- **The Ashen General:** odachi angle changes with a three-beat sequence; phase II speeds up the sequence and exposes a brief helmet/face reveal cue. The delayed third beat is the punish opportunity.
+
+Normal enemy families now have separate weapon/limb pose branches: peasant sickle, guard blade, Bell Husk dive posture, Tide Wraith spectral pulse, Leech crawl/grab silhouette, Acolyte ritual thrust, Bellbound Archer bow draw/aim line, and Iron Penitent overhead slam. Blind Monk and Temple Spirit retain their distinct ambient motion; a Lady Akari memory-echo silhouette has been added to the Bell Tower scene.
+
+**Honesty gate:** these are procedural Canvas poses and timing variations, not final pixel-art sprite sheets. Full hand-authored frame sequences, NPC dialogue/interaction, weapon-specific sprite overlays, and on-device combat validation are still outstanding. A boss is not considered finished until its tells, active frames, recovery, phase transition, and punish windows have been tested on an Android device.
