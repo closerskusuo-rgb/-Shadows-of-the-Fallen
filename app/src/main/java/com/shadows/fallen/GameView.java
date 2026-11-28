@@ -29,7 +29,8 @@ public class GameView extends View {
     private final int[] ringSlots={0,1,2,3};
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
-    private int leftPointer=-1,rightPointer=-1;
+    private int leftPointer=-1,rightPointer=-1,joystickPointer=-1;
+    private float joystickX=0,joystickY=0;
     private String banner="THE ASHEN OUTSKIRTS"; private float bannerT=4;
     private Foe boss;
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
@@ -399,7 +400,20 @@ public class GameView extends View {
     private void drawHud(Canvas c){if(combatTestMode){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/maxHp,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/maxSt,62,3,0xffc49b4c);txt(c,"COMBAT LAB  •  NAMELESS RONIN",28,88,17,0xffe5d9c8);txt(c,"WORN KATANA  |  PIXEL SPRITE TEST",28,111,14,0xffd1b78f);txt(c,"HP "+(int)hp+"  ST "+(int)st+"  LIGHT / HEAVY / JUMP ATTACK",28,133,13,0xffd1b78f);return;}round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/maxHp,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/maxSt,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"LV "+level+"  SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"HP "+(int)hp+"/"+(int)maxHp+"  ST "+(int)st+"/"+(int)maxSt+"  HOMURA "+flasks,28,132,13,0xffd1b78f);txt(c,"LOAD "+EquipmentLoadout.tierLabel(currentLoadTier())+"  "+(int)(EquipmentLoadout.ratio(armorSet,weapon,endurance)*100)+"%",28,153,13,0xffd1b78f);round(c,755,22,935,78,7,0xaa252b36);txt(c,"KATANA  "+weaponProfile().displayName.toUpperCase(),770,45,14,0xffffd7a0);txt(c,"TAP TO SWITCH",770,64,11,0xffc7b9a6);}
     private void unlockWeapon(KatanaLoadout.Weapon found){int bit=1<<found.ordinal();if((ownedWeapons&bit)==0){ownedWeapons|=bit;weapon=found;save.edit().putInt("weapons",ownedWeapons).putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("NEW KATANA — "+KatanaLoadout.profile(found).displayName.toUpperCase());}}
     private void cycleWeapon(){KatanaLoadout.Weapon[] all=KatanaLoadout.Weapon.values();for(int i=1;i<=all.length;i++){KatanaLoadout.Weapon candidate=all[(weapon.ordinal()+i)%all.length];if((ownedWeapons&(1<<candidate.ordinal()))!=0){weapon=candidate;save.edit().putInt("equipped_weapon",weapon.ordinal()).apply();setBanner("EQUIPPED — "+weaponProfile().displayName.toUpperCase());return;}}}
-    private void drawControls(Canvas c){circleButton(c,82,478,35,"◀");circleButton(c,180,478,35,"▶");circleButton(c,600,478,34,"JUMP");circleButton(c,680,478,34,"HEAVY");circleButton(c,760,478,34,"PARRY");circleButton(c,840,478,34,"DODGE");circleButton(c,920,478,34,"ATK");if(!combatTestMode){circleButton(c,900,386,27,hasHomuraUtsuwa?"HEAL":"EMPTY");if(hasStabWindow())circleButton(c,820,386,27,"STAB");button(c,350,365,455,430,"OPEN");}}
+    private void drawControls(Canvas c){
+        // Floating analog stick on the left; action cluster on the right.
+        fill(c,0x66303943);c.drawCircle(94,455,59,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);p.setColor(0x997f8b99);c.drawCircle(94,455,58,p);p.setStyle(Paint.Style.FILL);
+        float kx=94+joystickX*42,ky=455+joystickY*42;
+        fill(c,0xb9aeb8c4);c.drawCircle(kx,ky,24,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xffd5dbe1);c.drawCircle(kx,ky,23,p);p.setStyle(Paint.Style.FILL);
+        circleButton(c,865,445,46,"ATK");
+        circleButton(c,930,370,34,"HEAVY");
+        circleButton(c,800,390,34,"PARRY");
+        circleButton(c,930,495,34,"DODGE");
+        circleButton(c,800,490,34,"JUMP");
+        if(!combatTestMode){circleButton(c,865,350,27,hasHomuraUtsuwa?"HEAL":"EMPTY");if(hasStabWindow())circleButton(c,735,445,27,"STAB");button(c,350,365,455,430,"OPEN");}
+    }
     private void button(Canvas c,float l,float t,float r,float b,String s){round(c,l,t,r,b,12,0xaa252b36);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xff82715d);c.drawRoundRect(new RectF(l,t,r,b),12,12,p);p.setStyle(Paint.Style.FILL);txt(c,s,l+14,t+45,19,0xfff0dfc7);}
     private void circleButton(Canvas c,float x,float y,float radius,String label){fill(c,0xb51b222d);c.drawCircle(x,y,radius,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.2f);p.setColor(label.equals("STAB")?0xffffc46b:0xff8d7b63);c.drawCircle(x,y,radius-1,p);p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(label.length()>4?10:12);p.setColor(label.equals("STAB")?0xffffdfa1:0xfff0dfc7);c.drawText(label,x,y+4,p);p.setTextAlign(Paint.Align.LEFT);}
     private boolean inCircle(float x,float y,float cx,float cy,float radius){float dx=x-cx,dy=y-cy;return dx*dx+dy*dy<=radius*radius;}
@@ -407,21 +421,20 @@ public class GameView extends View {
     private void overlay(Canvas c,String a,String b,String d){rect(c,0,0,W,H,0xdd080a10);txt(c,a,255,220,43,0xffe8d5bc);txt(c,b,245,270,21,0xffc5b6a2);round(c,350,320,610,380,10,0xff7b4a2e);txt(c,d,390,357,22,0xffffe3bf);}
     @Override public boolean onTouchEvent(MotionEvent e){
         int action=e.getActionMasked(),index=e.getActionIndex();
-        if(action==MotionEvent.ACTION_CANCEL){left=false;right=false;leftPointer=-1;rightPointer=-1;return true;}
-        if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP){int id=e.getPointerId(index);if(id==leftPointer){left=false;leftPointer=-1;}if(id==rightPointer){right=false;rightPointer=-1;}return true;}
-        if(action==MotionEvent.ACTION_MOVE){for(int i=0;i<e.getPointerCount();i++){int id=e.getPointerId(i);float px=e.getX(i)/sx,py=e.getY(i)/sy;if(id==leftPointer)left=inCircle(px,py,82,478,39);if(id==rightPointer)right=inCircle(px,py,180,478,39);}return true;}
+        if(action==MotionEvent.ACTION_CANCEL){left=false;right=false;leftPointer=-1;rightPointer=-1;joystickPointer=-1;joystickX=0;joystickY=0;return true;}
+        if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP){int id=e.getPointerId(index);if(id==joystickPointer){left=false;right=false;joystickPointer=-1;joystickX=0;joystickY=0;}if(id==leftPointer){left=false;leftPointer=-1;}if(id==rightPointer){right=false;rightPointer=-1;}return true;}
+        if(action==MotionEvent.ACTION_MOVE){for(int i=0;i<e.getPointerCount();i++){int id=e.getPointerId(i);float px=e.getX(i)/sx,py=e.getY(i)/sy;if(id==joystickPointer){float dx=px-94,dy=py-455;float len=(float)Math.sqrt(dx*dx+dy*dy);if(len>58){dx*=58/len;dy*=58/len;}joystickX=dx/58f;joystickY=dy/58f;left=dx< -10;right=dx>10;}if(id==leftPointer)left=inCircle(px,py,82,478,39);if(id==rightPointer)right=inCircle(px,py,180,478,39);}return true;}
         if(action!=MotionEvent.ACTION_DOWN&&action!=MotionEvent.ACTION_POINTER_DOWN)return true;
         float x=e.getX(index)/sx,y=e.getY(index)/sy;int id=e.getPointerId(index);
         if(!started){started=true;return true;}if(serviceMenu>0){handleServiceTouch(x,y);return true;}if(dead){dead=false;scene=checkpoint;spawnScene();return true;}if(won){scene=0;checkpoint=0;souls=0;spawnScene();won=false;return true;}
-        if(inCircle(x,y,82,478,39)){left=true;leftPointer=id;resting=false;return true;}
-        if(inCircle(x,y,180,478,39)){right=true;rightPointer=id;resting=false;return true;}
-        if(inCircle(x,y,600,478,38)){resting=false;if(jumpHeight<=0&&landing<=0){jumpVelocity=455f;jumpAttack=false;}return true;}
-        if(inCircle(x,y,760,478,38)){if(st>=20*RingLoadout.staminaCostMultiplier(ringSlots)&&parryWindow<=0){st-=20*RingLoadout.staminaCostMultiplier(ringSlots);parryWindow=.30f*RingLoadout.parryWindowMultiplier(ringSlots);}return true;}
-        if(inCircle(x,y,840,478,38)){if(st>=25*RingLoadout.staminaCostMultiplier(ringSlots)&&dodge<=0){if(currentLoadTier()==EquipmentLoadout.LoadTier.OVERLOADED){setBanner("OVERLOADED — CHANGE YOUR GEAR");return true;}st-=25*RingLoadout.staminaCostMultiplier(ringSlots);float dir=left?-1f:right?1f:facing;dodge=.30f*EquipmentLoadout.rollDurationMultiplier(currentLoadTier());dodgeVelocity=dir*430f*EquipmentLoadout.rollSpeedMultiplier(currentLoadTier())*RingLoadout.rollSpeedMultiplier(ringSlots);invuln=Math.max(invuln,.30f*RingLoadout.dodgeInvulnerabilityMultiplier(ringSlots));resting=false;}return true;}
-        if(inCircle(x,y,680,478,38)){resting=false;startAttack(true);return true;}
-        if(inCircle(x,y,920,478,38)){resting=false;startAttack(false);return true;}
-        if(inCircle(x,y,900,386,31)&&hasHomuraUtsuwa&&flasks>0&&healCd<=0){flasks--;hp=Math.min(maxHp,hp+38f*RingLoadout.healingMultiplier(ringSlots));healCd=1;return true;}
-        if(inCircle(x,y,820,386,31)&&hasStabWindow()){criticalStab=.45f;startAttack(false);return true;}
+        if(inCircle(x,y,94,455,66)){joystickPointer=id;float dx=x-94,dy=y-455;float len=(float)Math.sqrt(dx*dx+dy*dy);if(len>58){dx*=58/len;dy*=58/len;}joystickX=dx/58f;joystickY=dy/58f;left=dx< -10;right=dx>10;resting=false;return true;}
+        if(inCircle(x,y,800,490,38)){resting=false;if(jumpHeight<=0&&landing<=0){jumpVelocity=455f;jumpAttack=false;}return true;}
+        if(inCircle(x,y,800,390,38)){if(st>=20*RingLoadout.staminaCostMultiplier(ringSlots)&&parryWindow<=0){st-=20*RingLoadout.staminaCostMultiplier(ringSlots);parryWindow=.30f*RingLoadout.parryWindowMultiplier(ringSlots);}return true;}
+        if(inCircle(x,y,930,495,38)){if(st>=25*RingLoadout.staminaCostMultiplier(ringSlots)&&dodge<=0){if(currentLoadTier()==EquipmentLoadout.LoadTier.OVERLOADED){setBanner("OVERLOADED — CHANGE YOUR GEAR");return true;}st-=25*RingLoadout.staminaCostMultiplier(ringSlots);float dir=Math.abs(joystickX)>.18f?Math.signum(joystickX):left?-1f:right?1f:facing;dodge=.30f*EquipmentLoadout.rollDurationMultiplier(currentLoadTier());dodgeVelocity=dir*430f*EquipmentLoadout.rollSpeedMultiplier(currentLoadTier())*RingLoadout.rollSpeedMultiplier(ringSlots);invuln=Math.max(invuln,.30f*RingLoadout.dodgeInvulnerabilityMultiplier(ringSlots));resting=false;}return true;}
+        if(inCircle(x,y,930,370,38)){resting=false;startAttack(true);return true;}
+        if(inCircle(x,y,865,445,50)){resting=false;startAttack(false);return true;}
+        if(inCircle(x,y,865,350,31)&&hasHomuraUtsuwa&&flasks>0&&healCd<=0){flasks--;hp=Math.min(maxHp,hp+38f*RingLoadout.healingMultiplier(ringSlots));healCd=1;return true;}
+        if(inCircle(x,y,735,445,31)&&hasStabWindow()){criticalStab=.45f;startAttack(false);return true;}
         if(!combatTestMode&&x>=750&&y>=18&&y<=86){cycleWeapon();return true;}
         if(y>350&&y<=445&&x>=350&&x<460){interactNearby();return true;}
         return true;
