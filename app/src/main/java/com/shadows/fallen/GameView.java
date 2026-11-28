@@ -182,7 +182,18 @@ public class GameView extends View {
         line(c,x-9+drift,402,x-18+drift,423,2,0x6678c9c2);
         line(c,x+9+drift,402,x+18+drift,423,2,0x6678c9c2);
     }
-    private void drawBossDeath(Canvas c,Foe f){\n        float t=Math.min(1f,f.deathElapsed/1.65f);float x=f.x,y=425;float sink=38f*t;float fade=1f-t;\n        int alpha=(int)(255*fade);int armor=(alpha<<24)|(f.kind==6?0xff344b65:f.kind==5?0xff29494c:0xff4a4549);\n        c.save();c.rotate((f.kind==6?1f:-1f)*t*24f,x,y-48);\n        rect(c,x-25,y-88+sink,x+23,y-29+sink,armor);\n        fill(c,(alpha<<24)|0xff25272b);c.drawCircle(x,y-104+sink,17,p);\n        if(f.kind==4){round(c,x-48,y-86+sink,x-27,y-35+sink,4, (alpha<<24)|0xff766a58);line(c,x+16,y-65+sink,x+54,y-116+sink,6,(alpha<<24)|0xff9a815e);}\n        else if(f.kind==5){line(c,x+8,y-58+sink,x+52,y-86+sink,5,(alpha<<24)|0xff987b53);fill(c,(alpha<<24)|0xff68a9a4);c.drawCircle(x+58,y-80+sink,8,p);}\n        else{line(c,x+12,y-65+sink,x+65,y-100+sink,7,(alpha<<24)|0xffb0b6b8);line(c,x-20,y-75+sink,x-48,y-15+sink,5,(alpha<<24)|0xffc4b8a4);}\n        c.restore();if(t<.8f){fill(c,((int)(100*(1f-t/.8f))<<24)|0xffc7a77b);c.drawCircle(x,y-118-sink,5+12*t,p);}\n    }\n    private void drawBossSilhouette(Canvas c,Foe f,float x,float y,float z,int col,float stride){
+    private void drawBossDeath(Canvas c,Foe f){
+        float t=Math.min(1f,f.deathElapsed/1.65f);float x=f.x,y=425;float sink=38f*t;float fade=1f-t;
+        int alpha=(int)(255*fade);int armor=(alpha<<24)|(f.kind==6?0xff344b65:f.kind==5?0xff29494c:0xff4a4549);
+        c.save();c.rotate((f.kind==6?1f:-1f)*t*24f,x,y-48);
+        rect(c,x-25,y-88+sink,x+23,y-29+sink,armor);
+        fill(c,(alpha<<24)|0xff25272b);c.drawCircle(x,y-104+sink,17,p);
+        if(f.kind==4){round(c,x-48,y-86+sink,x-27,y-35+sink,4, (alpha<<24)|0xff766a58);line(c,x+16,y-65+sink,x+54,y-116+sink,6,(alpha<<24)|0xff9a815e);}
+        else if(f.kind==5){line(c,x+8,y-58+sink,x+52,y-86+sink,5,(alpha<<24)|0xff987b53);fill(c,(alpha<<24)|0xff68a9a4);c.drawCircle(x+58,y-80+sink,8,p);}
+        else{line(c,x+12,y-65+sink,x+65,y-100+sink,7,(alpha<<24)|0xffb0b6b8);line(c,x-20,y-75+sink,x-48,y-15+sink,5,(alpha<<24)|0xffc4b8a4);}
+        c.restore();if(t<.8f){fill(c,((int)(100*(1f-t/.8f))<<24)|0xffc7a77b);c.drawCircle(x,y-118-sink,5+12*t,p);}
+    }
+    private void drawBossSilhouette(Canvas c,Foe f,float x,float y,float z,int col,float stride){
         float wind=f.wind>0?Math.max(0,1f-f.wind/(f.kind==4?(f.phaseTwo?.62f:.92f):f.kind==5?(f.phaseTwo?1.18f:.82f):.82f)):0f;
         float recoil=f.flash>0?3f:0f;
         if(f.kind==4){
