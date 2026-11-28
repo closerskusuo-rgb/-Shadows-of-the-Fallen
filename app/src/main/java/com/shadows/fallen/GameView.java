@@ -22,7 +22,7 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
-    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;
+    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;\n    private int ownedRings=15,ringPage=0;\n    private final int[] ringSlots={0,1,2,3};
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
     private int leftPointer=-1,rightPointer=-1;
@@ -31,7 +31,7 @@ public class GameView extends View {
     private KatanaLoadout.Weapon weapon=KatanaLoadout.Weapon.WORN_KATANA;
     private KatanaLoadout.Profile weaponProfile(){return KatanaLoadout.profile(weapon);}
     private EquipmentLoadout.LoadTier currentLoadTier(){return EquipmentLoadout.tier(armorSet,weapon,endurance);}
-    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=Math.max(0,Math.min(EquipmentLoadout.count()-1,save.getInt("armor_set",0)));ownedArmors=save.getInt("owned_armors",1)|1;maxHp=RpgProgression.maxHealth(vigor);maxSt=RpgProgression.maxStamina(endurance);spawnScene();}
+    public GameView(Context c){super(c);setFocusable(true);save=c.getSharedPreferences("ashen_oath_save",Context.MODE_PRIVATE);banked=save.getInt("souls",0);checkpoint=save.getInt("checkpoint",0);scene=checkpoint;discoveredBonfires=FastTravelRegistry.discover(save.getInt("discovered_bonfires",1),Math.max(0,Math.min(2,scene)));ownedWeapons=save.getInt("weapons",1)|1;weapon=KatanaLoadout.Weapon.values()[Math.max(0,Math.min(2,save.getInt("equipped_weapon",0)))];vigor=save.getInt("vigor",0);endurance=save.getInt("endurance",0);strength=save.getInt("strength",0);dexterity=save.getInt("dexterity",0);level=RpgProgression.level(vigor,endurance,strength,dexterity);weaponUpgrade=save.getInt("weapon_upgrade",0);armorSet=Math.max(0,Math.min(EquipmentLoadout.count()-1,save.getInt("armor_set",0)));ownedArmors=save.getInt("owned_armors",1)|1;ownedRings=save.getInt("owned_rings",15);for(int i=0;i<4;i++)ringSlots[i]=Math.max(0,Math.min(RingLoadout.count()-1,save.getInt("ring_slot_"+i,i)));maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);spawnScene();}
     private void fill(Canvas c,int col){p.setColor(col);p.setStyle(Paint.Style.FILL);}
     private void rect(Canvas c,float a,float b,float d,float e,int col){fill(c,col);c.drawRect(a,b,d,e,p);}
     private void round(Canvas c,float a,float b,float d,float e,float r,int col){fill(c,col);c.drawRoundRect(a,b,d,e,r,r,p);}
@@ -49,7 +49,7 @@ public class GameView extends View {
     private void setBanner(String s){banner=s;bannerT=3.2f;}
     @Override protected void onDraw(Canvas raw){super.onDraw(raw);sx=getWidth()/(float)W;sy=getHeight()/(float)H;Canvas c=raw;c.save();c.scale(sx,sy);long now=System.nanoTime();float dt=Math.min(.033f,(now-last)/1e9f);last=now;if(started&&!dead&&!won)update(dt);drawWorld(c);c.restore();postInvalidateDelayed(16);}
     private void update(float dt){
-        worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);parryWindow=Math.max(0,parryWindow-dt);criticalStab=Math.max(0,criticalStab-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);landing=Math.max(0,landing-dt);st=Math.min(maxSt,st+18f*EquipmentLoadout.staminaRecoveryMultiplier(armorSet,currentLoadTier())*dt);
+        worldTime+=dt;if(hitStop>0){hitStop-=dt;return;}invuln=Math.max(0,invuln-dt);attack=Math.max(0,attack-dt);dodge=Math.max(0,dodge-dt);parryWindow=Math.max(0,parryWindow-dt);criticalStab=Math.max(0,criticalStab-dt);attackCd=Math.max(0,attackCd-dt);healCd=Math.max(0,healCd-dt);bannerT=Math.max(0,bannerT-dt);landing=Math.max(0,landing-dt);st=Math.min(maxSt,st+18f*EquipmentLoadout.staminaRecoveryMultiplier(armorSet,currentLoadTier())*RingLoadout.staminaRecoveryMultiplier(ringSlots)*dt);
         if(jumpVelocity!=0||jumpHeight>0){jumpHeight+=jumpVelocity*dt;jumpVelocity-=1050f*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;landing=.18f;}}
         if(dodge>0){heroX+=dodgeVelocity*dt;resting=false;}else{dodgeVelocity=0;if(left){heroX-=210f*EquipmentLoadout.movementMultiplier(currentLoadTier())*dt;facing=-1;resting=false;}if(right){heroX+=210f*EquipmentLoadout.movementMultiplier(currentLoadTier())*dt;facing=1;resting=false;}}heroX=Math.max(45,Math.min(1250,heroX));cam=Math.max(0,Math.min(380,heroX-430));
         for(Foe f:foes){if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;}if(f.hp<=0)continue;boolean b=isBoss(f.kind);if(b&&!bossAwake)continue;float ad=Math.abs(heroX-f.x);f.flash=Math.max(0,f.flash-dt);f.wind=Math.max(0,f.wind-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);f.parryStagger=Math.max(0,f.parryStagger-dt);f.phaseFlash=Math.max(0,f.phaseFlash-dt);f.active=Math.max(0,f.active-dt);f.recover=Math.max(0,f.recover-dt);if(f.deathTimer>0){f.deathTimer=Math.max(0,f.deathTimer-dt);f.deathElapsed+=dt;continue;}if(f.hp<=0)continue;if(f.stun>0){f.wind=0;continue;}
@@ -68,7 +68,7 @@ public class GameView extends View {
                     if(parryWindow>0&&Math.signum(f.x-heroX)==facing){
                         parryWindow=0;f.stun=b?1.55f:1.25f;f.parryStagger=b?1.35f:1.10f;f.wind=0;f.active=0;f.recover=b?.85f:.55f;f.flash=.22f;souls+=b?8:4;hitStop=.12f;setBanner("PERFECT PARRY — STAGGER! PRESS ATTACK TO STAB");
                     }else{
-                        hp-=f.damage*EquipmentLoadout.damageTakenMultiplier(armorSet);invuln=.68f;if(hp<=0)fall();
+                        hp-=f.damage*EquipmentLoadout.damageTakenMultiplier(armorSet)*RingLoadout.damageTakenMultiplier(ringSlots);invuln=.68f;if(hp<=0)fall();
                     }
                 }
             }
@@ -83,7 +83,7 @@ public class GameView extends View {
             if(b&&f.hp<f.max*phaseGate&&!f.phaseTwo){f.phaseTwo=true;f.phaseFlash=.9f;f.speed*=1.35f;f.damage+=5;f.cool=.55f;setBanner(f.kind==4?"THE WARD SPLINTERS — PHASE II":f.kind==5?"THE CENSER BREAKS — PHASE II":"THE GENERAL REMEMBERS — PHASE II");}
         }
         if(!bossAwake){boolean adds=false;for(Foe f:foes)if(!isBoss(f.kind)&&f.hp>0)adds=true;if(!adds){bossAwake=true;setBanner(boss.name+" — BOSS ENCOUNTER");}}
-        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=(heavy?wp.heavyDamage:wp.lightDamage)*RpgProgression.damageMultiplier(strength,dexterity,weaponUpgrade);if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&((f.x-heroX)*facing>=-12)&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
+        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=(heavy?wp.heavyDamage:wp.lightDamage)*RpgProgression.damageMultiplier(strength,dexterity,weaponUpgrade)*RingLoadout.damageMultiplier(ringSlots);if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&((f.x-heroX)*facing>=-12)&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;int ringReward=f.kind==4?4:f.kind==5?5:6;if((ownedRings&(1<<ringReward))==0){ownedRings|=1<<ringReward;save.edit().putInt("owned_rings",ownedRings).apply();setBanner("BOSS RELIC — "+RingLoadout.ring(ringReward).name.toUpperCase());}}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
         boolean clear=true;for(Foe f:foes)if(f.hp>0||f.deathTimer>0)clear=false;if(clear){if(scene<2){scene++;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();}else{won=true;banked+=souls;save.edit().putInt("souls",banked).apply();setBanner("THE BELL IS SILENT");}}
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
@@ -155,7 +155,7 @@ public class GameView extends View {
     }
     private void drawServiceMenu(Canvas c){
         rect(c,0,0,W,H,0x9903070d);round(c,230,105,730,438,12,0xff202630);
-        txt(c,serviceMenu==1?"BONFIRE — LEVEL UP":serviceMenu==2?"TRADER — SUPPLIES":serviceMenu==3?"BLACKSMITH — TEMPERING":serviceMenu==5?"BLACKSMITH — ARMOR":"BONFIRE — FAST TRAVEL",265,143,22,0xffffd9a7);
+        txt(c,serviceMenu==1?"BONFIRE — LEVEL UP":serviceMenu==2?"TRADER — SUPPLIES":serviceMenu==3?"BLACKSMITH — TEMPERING":serviceMenu==5?"BLACKSMITH — ARMOR":serviceMenu==6?"RELIC RINGS":"BONFIRE — FAST TRAVEL",265,143,22,0xffffd9a7);
         txt(c,"LEVEL "+level+"   SOULS "+souls,270,169,15,0xffd8c8b2);
         if(serviceMenu==1){
             round(c,575,148,695,176,5,0xff765039);txt(c,"TRAVEL",605,168,13,0xffffe4c2);
@@ -178,15 +178,15 @@ public class GameView extends View {
     private void handleServiceTouch(float x,float y){
         if(x>=380&&x<=580&&y>=370&&y<=430){serviceMenu=0;return;}
         if(serviceMenu==1&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=4;return;}
-        if(serviceMenu==3&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=5;return;}
+        if(serviceMenu==3&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=5;return;}\n        if(serviceMenu==5&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=6;return;}\n        if(serviceMenu==6&&y>=180&&y<380){int slot=Math.min(3,Math.max(0,(int)((y-188)/48)));int next=RingLoadout.nextOwned(ownedRings,ringSlots[slot]);ringSlots[slot]=next;save.edit().putInt("ring_slot_"+slot,next).apply();maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);hp=Math.min(hp,maxHp);st=Math.min(st,maxSt);setBanner("RING SLOT "+(slot+1)+" — "+RingLoadout.ring(next).name.toUpperCase());return;}
         if(serviceMenu==5&&y>=180&&y<370){int choice=Math.min(EquipmentLoadout.count()-1,Math.max(0,(int)((y-188)/62)));int bit=1<<choice;EquipmentLoadout.Armor selected=EquipmentLoadout.armor(choice);if((ownedArmors&bit)==0){if(souls<selected.cost){setBanner("NOT ENOUGH SOULS");return;}souls-=selected.cost;ownedArmors|=bit;save.edit().putInt("owned_armors",ownedArmors).apply();}armorSet=choice;save.edit().putInt("armor_set",armorSet).apply();setBanner("EQUIPPED — "+selected.name.toUpperCase());return;}
         if(serviceMenu==4&&y>=180&&y<370){int destination=Math.min(2,Math.max(0,(int)((y-188)/62)));if(!FastTravelRegistry.isDiscovered(discoveredBonfires,destination)){setBanner("BONFIRE NOT YET DISCOVERED");return;}if(destination==scene){setBanner("YOU ARE ALREADY HERE");return;}scene=destination;checkpoint=destination;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();serviceMenu=0;setBanner("TRAVELLED TO "+FastTravelRegistry.name(destination).toUpperCase());return;}
         if(serviceMenu==1&&y>=180&&y<380){
             int stat=Math.min(3,Math.max(0,(int)((y-184)/49)));int cost=RpgProgression.nextLevelCost(level);
             if(souls<cost){setBanner("NOT ENOUGH SOULS");return;}
             souls-=cost;level++;
-            if(stat==0){vigor++;maxHp=RpgProgression.maxHealth(vigor);hp=Math.min(maxHp,hp+12);}
-            else if(stat==1){endurance++;maxSt=RpgProgression.maxStamina(endurance);st=Math.min(maxSt,st+8);}
+            if(stat==0){vigor++;maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);hp=Math.min(maxHp,hp+12);}
+            else if(stat==1){endurance++;maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);st=Math.min(maxSt,st+8);}
             else if(stat==2)strength++;else dexterity++;
             save.edit().putInt("vigor",vigor).putInt("endurance",endurance).putInt("strength",strength).putInt("dexterity",dexterity).apply();
             setBanner("LEVEL UP — "+new String[]{"VIGOR","ENDURANCE","STRENGTH","DEXTERITY"}[stat]);return;
