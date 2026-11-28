@@ -32,8 +32,8 @@ final class PixelHeroSprites {
         else if(jumpHeight>0&&jumpVelocity<=0) jumpFallFrame(c);
         else if(landing>0) landingFrame(c);
         else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration,weaponStyle,heavyAttack);
-        else if(running) runFrame(c,x,baseline,((int)(time*10))&3);
-        else idle(c,x,baseline,time);
+        else if(running) runFrame(c,x,baseline,((int)(time*10))&3,weaponStyle);
+        else idle(c,x,baseline,time,weaponStyle);
         c.restore();
     }
     private static void baseTorso(Canvas c,int x,int y,int lean){
@@ -52,17 +52,25 @@ final class PixelHeroSprites {
         block(c,x+1+lean,y-43,5,2,0xffa88b5a);
         block(c,x+2+lean,y-33,4,1,0xff171c25);
     }
-    private static void idle(Canvas c,float x,float b,float t){
+    private static void idle(Canvas c,float x,float b,float t,int weaponStyle){
         int y=40+(int)(Math.sin(t*2.2)*.35);
         baseTorso(c,16,y,0);
         block(c,9,y-10,5,10,0xff202936);block(c,18,y-10,5,10,0xff202936);
         block(c,8,y-1,7,2,0xff77736c);block(c,17,y-1,7,2,0xff77736c);
-        stroke(c,22,y-25,27,y-31,0xff303b49);
-        stroke(c,27,y-31,32,y-36,0xffd0d7dc);
-        stroke(c,20,y-24,24,y-27,0xff9c744b);
+        if(weaponStyle==KatanaLoadout.Weapon.ASHEN_FANG.ordinal()){
+            stroke(c,22,y-25,25,y-20,0xff303b49);stroke(c,25,y-20,32,y-9,0xffd0d7dc);
+            stroke(c,20,y-24,24,y-23,0xff9c744b);
+        }else if(weaponStyle==KatanaLoadout.Weapon.MOONLIT_EDGE.ordinal()){
+            stroke(c,22,y-25,28,y-26,0xff303b49);stroke(c,28,y-26,35,y-26,0xffd0d7dc);
+            stroke(c,20,y-24,25,y-25,0xff9c744b);
+        }else{
+            stroke(c,22,y-25,27,y-31,0xff303b49);
+            stroke(c,27,y-31,32,y-36,0xffd0d7dc);
+            stroke(c,20,y-24,24,y-27,0xff9c744b);
+        }
         place(c,x,b);
     }
-    private static void runFrame(Canvas c,float x,float b,int f){
+    private static void runFrame(Canvas c,float x,float b,int f,int weaponStyle){
         int[] frontKnee={-3,1,4,0},backKnee={3,-1,-4,0};
         int fk=frontKnee[f],bk=backKnee[f];
         int lean=f==1||f==2?2:1;
@@ -73,7 +81,13 @@ final class PixelHeroSprites {
         block(c,7+fk,39,6,1,0xff77736c);block(c,18+bk,39,6,1,0xff77736c);
         stroke(c,9,17,5+(f==0?2:f==2?-2:0),22,0xff303b49);
         stroke(c,22,17,25+(f==1?2:f==3?-2:0),22,0xff303b49);
-        stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        if(weaponStyle==KatanaLoadout.Weapon.ASHEN_FANG.ordinal()){
+            stroke(c,23,23,28,28,0xff9c744b);stroke(c,28,28,36,35,0xffd0d7dc);
+        }else if(weaponStyle==KatanaLoadout.Weapon.MOONLIT_EDGE.ordinal()){
+            stroke(c,23,22,29,22,0xff9c744b);stroke(c,29,22,37,22,0xffd0d7dc);
+        }else{
+            stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        }
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
         place(c,x,b);
     }
