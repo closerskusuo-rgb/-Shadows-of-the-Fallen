@@ -370,14 +370,7 @@ public class GameView extends View {
             PixelBossSprites.draw(c,x,y,z,f.kind,worldTime,f.wind,f.windDuration,
                     f.active,f.recover,f.flash,f.phaseTwo);
         }else{
-            rect(c,x-17*z,y-82*z,x+17*z,y-24,col);
-            // Distinct limb cycles make locomotion visible instead of a static colored block.
-            line(c,x-9*z,y-37*z,x-12*z-stride,y-3,7*z,0xff25272b);
-            line(c,x+9*z,y-37*z,x+12*z+stride,y-3,7*z,0xff25272b);
-            line(c,x-13*z,y-70*z,x-25*z-stride,y-49*z,6*z,col);
-            line(c,x+13*z,y-70*z,x+25*z+stride,y-49*z,6*z,col);
-            fill(c,f.kind==2?0xffa5d1cb:0xffb78a70);
-            c.drawCircle(x,y-96*z,14,p);
+            PixelEnemySprites.draw(c,x,y,z,f.kind,worldTime,stride,f.wind,f.active,f.flash);
         }
         if(!isBoss(f.kind)&&f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);line(c,x+48,y-102,x+25,y-110,2,0xffc8a36b);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
         else if(f.kind==11){line(c,x-16,y-82,x-30,y-103,5,0xffc8a58b);line(c,x+16,y-82,x+30,y-103,5,0xffc8a58b);fill(c,0xffe2b85c);c.drawCircle(x-7,y-99,3,p);c.drawCircle(x+7,y-99,3,p);}
