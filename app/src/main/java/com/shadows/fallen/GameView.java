@@ -23,7 +23,8 @@ public class GameView extends View {
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
     private int scene=0,souls=0,banked=0,flasks=0,healingCapacity=3,checkpoint=0,ownedWeapons=1;
     private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;
-    private int ownedRings=15,ringPage=0;\n    private boolean hasHomuraUtsuwa=false;
+    private int ownedRings=15,ringPage=0;
+    private boolean hasHomuraUtsuwa=false;
     private final int[] ringSlots={0,1,2,3};
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
@@ -114,7 +115,10 @@ public class GameView extends View {
         }
         setBanner("NO CHEST IN REACH");
     }
-    private void drawHomuraVessel(Canvas c,float x){\n        float pulse=(float)Math.sin(worldTime*3f)*2f;round(c,x-13,395,x+13,424,5,0xff4c3930);round(c,x-16,390+pulse,x+16,400+pulse,5,0xff8d6745);rect(c,x-5,383+pulse,x+5,391+pulse,0xff6e5140);fill(c,0xffffa84a);c.drawOval(x-5,393+pulse,x+5,408+pulse,p);fill(c,0x55ff9c43);c.drawCircle(x,402,17,p);\n    }\n    private void drawChest(Canvas c,Chest chest){
+    private void drawHomuraVessel(Canvas c,float x){
+        float pulse=(float)Math.sin(worldTime*3f)*2f;round(c,x-13,395,x+13,424,5,0xff4c3930);round(c,x-16,390+pulse,x+16,400+pulse,5,0xff8d6745);rect(c,x-5,383+pulse,x+5,391+pulse,0xff6e5140);fill(c,0xffffa84a);c.drawOval(x-5,393+pulse,x+5,408+pulse,p);fill(c,0x55ff9c43);c.drawCircle(x,402,17,p);
+    }
+    private void drawChest(Canvas c,Chest chest){
         float x=chest.x,y=425;
         if(chest.opened && !chest.mimic)return;
         int wood=chest.mimic?0xff493c35:0xff76502f;
@@ -143,7 +147,8 @@ public class GameView extends View {
         if(Math.abs(heroX-88)<105){if(hasHomuraUtsuwa)flasks=healingCapacity;hp=maxHp;st=maxSt;serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — THE EMBER IS RESTORED");return;}
         if(Math.abs(heroX-520)<90){serviceMenu=2;setBanner("TRADER — THE LAST MERCHANT");return;}
         if(Math.abs(heroX-760)<95){serviceMenu=3;setBanner("BLACKSMITH — TEMPER YOUR BLADE");return;}
-        if(scene==0&&!hasHomuraUtsuwa&&Math.abs(heroX-190)<85){hasHomuraUtsuwa=true;flasks=healingCapacity;save.edit().putBoolean("has_homura_utsuwa",true).apply();setBanner("HOMURA NO UTSUWA — A COAL OF THE FIRST FLAME");return;}\n        if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
+        if(scene==0&&!hasHomuraUtsuwa&&Math.abs(heroX-190)<85){hasHomuraUtsuwa=true;flasks=healingCapacity;save.edit().putBoolean("has_homura_utsuwa",true).apply();setBanner("HOMURA NO UTSUWA — A COAL OF THE FIRST FLAME");return;}
+        if(Math.abs(heroX-270)<90){setBanner("THE BLIND MONK: THE FLAME REMEMBERS EVERY DEBT");return;}
         openNearbyChest();
     }
     private void drawServiceNpcs(Canvas c){
