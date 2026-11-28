@@ -37,20 +37,62 @@ final class PixelHeroSprites {
         c.restore();
     }
     private static void baseTorso(Canvas c,int x,int y,int lean){
-        // Signature charcoal-indigo lamellar, red sash and torn mantle.
-        block(c,x-7+lean,y-25,14,13,0xff293647);
-        block(c,x-9+lean,y-24,4,9,0xff3c4a5a);block(c,x+5+lean,y-24,4,9,0xff3c4a5a);
-        for(int r=0;r<3;r++)block(c,x-6+lean,y-23+r*4,12,1,0xff78808a);
-        block(c,x-8+lean,y-14,16,3,0xff87343a);
-        block(c,x-6+lean,y-11,12,2,0xff1c2735);
-        block(c,x-10+lean,y-25,4,8,0xff702e35);
-        block(c,x-12+lean,y-19,4,6,0xff51262e);
-        block(c,x-4+lean,y-35,8,9,0xffb18a73);
-        block(c,x-7+lean,y-38,14,4,0xff202936);
-        block(c,x-5+lean,y-40,10,3,0xff59616a);
-        block(c,x-1+lean,y-42,2,3,0xffa88b5a);
-        block(c,x+1+lean,y-43,5,2,0xffa88b5a);
-        block(c,x+2+lean,y-33,4,1,0xff171c25);
+        // Nameless Ronin: layered indigo lamellar, iron kabuto, red scarf and weathered cloak.
+        // Every mark is snapped to the 3px pixel grid; no vector silhouette or polygon body.
+        // Rear mantle and shoulder silhouette.
+        block(c,x-12+lean,y-25,4,10,0xff51262e);
+        block(c,x-14+lean,y-18,4,9,0xff702e35);
+        block(c,x+8+lean,y-24,4,8,0xff26313e);
+        block(c,x-10+lean,y-27,20,4,0xff202b39);
+        block(c,x-9+lean,y-26,18,2,0xff4b5966);
+        // Left and right armored shoulders.
+        block(c,x-11+lean,y-27,5,5,0xff536071);
+        block(c,x+6+lean,y-27,5,5,0xff536071);
+        block(c,x-10+lean,y-25,3,2,0xffa58b62);
+        block(c,x+7+lean,y-25,3,2,0xffa58b62);
+        // Torso under-robe and lamellar cuirass.
+        block(c,x-7+lean,y-25,14,13,0xff202b3a);
+        block(c,x-6+lean,y-24,12,11,0xff34465a);
+        block(c,x-5+lean,y-23,10,2,0xff65717c);
+        block(c,x-5+lean,y-19,10,2,0xff596777);
+        block(c,x-5+lean,y-15,10,2,0xff46586a);
+        for(int r=0;r<3;r++){
+            block(c,x-6+lean,y-21+r*3,2,1,0xffa28a64);
+            block(c,x+4+lean,y-21+r*3,2,1,0xffa28a64);
+        }
+        block(c,x-2+lean,y-23,4,8,0xff202a36);
+        block(c,x-1+lean,y-22,2,6,0xff7b8790);
+        // Red waist sash and layered skirt plates.
+        block(c,x-8+lean,y-13,16,3,0xff87343a);
+        block(c,x-7+lean,y-12,14,1,0xffc16a50);
+        block(c,x+3+lean,y-11,4,8,0xff702e35);
+        block(c,x+5+lean,y-8,3,7,0xff51262e);
+        block(c,x-6+lean,y-10,12,2,0xff1c2735);
+        block(c,x-7+lean,y-8,5,6,0xff29394b);
+        block(c,x+2+lean,y-8,5,6,0xff29394b);
+        block(c,x-6+lean,y-7,4,1,0xff78808a);
+        block(c,x+3+lean,y-7,4,1,0xff78808a);
+        // Neck, face shadow and cheek highlight.
+        block(c,x-3+lean,y-31,6,5,0xff9b765f);
+        block(c,x-4+lean,y-36,8,7,0xffa9856e);
+        block(c,x-4+lean,y-35,8,3,0xffc19a7c);
+        block(c,x-4+lean,y-31,8,2,0xff765747);
+        block(c,x-3+lean,y-33,6,1,0xff171d26);
+        block(c,x+1+lean,y-34,2,1,0xffe0c09a);
+        // Kabuto helmet with broad iron brim and a small gold crest.
+        block(c,x-7+lean,y-40,14,4,0xff202936);
+        block(c,x-6+lean,y-42,12,3,0xff394653);
+        block(c,x-4+lean,y-43,8,2,0xff68717a);
+        block(c,x-8+lean,y-39,16,2,0xff171e29);
+        block(c,x-5+lean,y-38,10,1,0xffa58b62);
+        block(c,x-1+lean,y-45,3,3,0xffb18c53);
+        block(c,x+1+lean,y-46,4,2,0xffd2ad6a);
+        block(c,x+4+lean,y-45,2,2,0xff8b653c);
+        // Forearm guards and hands.
+        block(c,x-11+lean,y-21,4,7,0xff303d4c);
+        block(c,x-10+lean,y-18,3,2,0xff8b765c);
+        block(c,x+7+lean,y-21,4,7,0xff303d4c);
+        block(c,x+8+lean,y-17,3,2,0xffb18a73);
     }
     private static void idle(Canvas c,float x,float b,float t,int weaponStyle){
         int y=40+(int)(Math.sin(t*2.2)*.35);
