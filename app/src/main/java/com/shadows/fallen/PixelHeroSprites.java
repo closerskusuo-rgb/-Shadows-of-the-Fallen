@@ -18,19 +18,20 @@ final class PixelHeroSprites {
     }
     static void draw(Canvas c,float x,float baseline,float time,boolean running,boolean facingLeft,
                      boolean resting,float attack,float attackDuration,float dodge,int loadTier,
-                     float jumpHeight,float jumpVelocity,float landing,boolean jumpAttack,float criticalStab){
+                     float jumpHeight,float jumpVelocity,float landing,boolean jumpAttack,float criticalStab,
+                     int weaponStyle,boolean heavyAttack){
         c.save();
         c.translate(x-16*P,baseline-jumpHeight-40*P);
         if(facingLeft){c.translate(32*P,0);c.scale(-1,1);}
         if(resting) seated(c,x,baseline,time);
         else if(dodge>0) rollFrame(c,dodge,loadTier);
         else if(criticalStab>0) criticalStabFrame(c,criticalStab);
-        else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
+        else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration,weaponStyle,heavyAttack);
         else if(jumpHeight>0&&jumpVelocity>250f) jumpTakeoffFrame(c);
         else if(jumpHeight>0&&jumpVelocity>0) jumpAirFrame(c);
         else if(jumpHeight>0&&jumpVelocity<=0) jumpFallFrame(c);
         else if(landing>0) landingFrame(c);
-        else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
+        else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration,weaponStyle,heavyAttack);
         else if(running) runFrame(c,x,baseline,((int)(time*10))&3);
         else idle(c,x,baseline,time);
         c.restore();
@@ -76,13 +77,43 @@ final class PixelHeroSprites {
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
         place(c,x,b);
     }
-    private static void attackFrame(Canvas c,float x,float b,float attack,float duration){
+    private static void attackFrame(Canvas c,float x,float b,float attack,float duration,
+                                     int weaponStyle,boolean heavyAttack){
         float progress=duration<=0?0:1f-attack/duration;
-        int pose=progress<.35f?0:progress<.72f?1:2;
+        int pose=progress<.30f?0:progress<.72f?1:2;
         baseTorso(c,16,40,pose==1?3:0);
         block(c,10,29,6,10,0xff202936);block(c,18,29,6,10,0xff202936);
-        stroke(c,22,17,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,0xff9c744b);
-        stroke(c,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,pose==0?32:pose==1?36:35,pose==0?2:pose==1?5:14,0xffd0d7dc);
+        if(weaponStyle==KatanaLoadout.Weapon.ASHEN_FANG.ordinal()){
+            // Ashen Fang: weighty, broad cleaves; heavy attack commits to an overhead chop.
+            if(heavyAttack){
+                int handY=pose==0?7:pose==1?15:24;
+                int tipX=pose==0?36:pose==1?39:31;
+                int tipY=pose==0?-3:pose==1?5:17;
+                stroke(c,21,18,pose==0?27:pose==1?30:25,handY,0xff9c744b);
+                stroke(c,pose==0?27:pose==1?30:25,handY,tipX,tipY,0xffd0d7dc);
+                if(pose==1){stroke(c,29,8,40,15,0xffb8c6cc);stroke(c,31,11,40,20,0xffb8c6cc);}
+            }else{
+                int handX=pose==0?24:pose==1?31:27;
+                int handY=pose==0?13:pose==1?19:24;
+                stroke(c,21,18,handX,handY,0xff9c744b);
+                stroke(c,handX,handY,pose==0?37:pose==1?39:36,pose==0?4:pose==1?13:27,0xffd0d7dc);
+                if(pose==1)stroke(c,28,4,41,10,0xffb8c6cc);
+            }
+        }else if(weaponStyle==KatanaLoadout.Weapon.MOONLIT_EDGE.ordinal()){
+            // Moonlit Edge: compact, precise thrusts with almost no wasted body movement.
+            int tipX=pose==0?32:pose==1?43:36;
+            int tipY=heavyAttack?(pose==0?16:pose==1?18:19):(pose==0?13:pose==1?15:17);
+            int handX=pose==0?24:pose==1?29:26;
+            int handY=pose==0?19:pose==1?18:20;
+            stroke(c,20,19,handX,handY,0xff9c744b);
+            stroke(c,handX,handY,tipX,tipY,0xffd0d7dc);
+            if(pose==1){stroke(c,tipX-7,tipY-4,tipX+2,tipY-4,0xffb8c6cc);stroke(c,tipX-7,tipY+4,tipX+2,tipY+4,0xffb8c6cc);}
+            if(heavyAttack&&pose==1){baseTorso(c,16,40,4);stroke(c,20,19,29,18,0xff9c744b);stroke(c,29,18,46,18,0xffd0d7dc);}
+        }else{
+            // Worn Katana: balanced diagonal draw-cut and return to guard.
+            stroke(c,22,17,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,0xff9c744b);
+            stroke(c,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,pose==0?32:pose==1?36:35,pose==0?2:pose==1?5:14,0xffd0d7dc);
+        }
         place(c,x,b);
     }
     private static void jumpTakeoffFrame(Canvas c){
@@ -116,14 +147,22 @@ final class PixelHeroSprites {
         stroke(c,22,19,27,24,0xff9c744b);stroke(c,27,24,33,19,0xffd0d7dc);
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
     }
-    private static void jumpAttackFrame(Canvas c,float attack,float duration){
+    private static void jumpAttackFrame(Canvas c,float attack,float duration,int weaponStyle,boolean heavyAttack){
         float progress=duration<=0?0:1f-attack/duration;
         baseTorso(c,16,37,progress<.5f?2:-1);
         stroke(c,12,27,8,31,0xff202936);stroke(c,8,31,11,34,0xff202936);
         stroke(c,19,27,23,30,0xff202936);stroke(c,23,30,21,34,0xff202936);
-        stroke(c,22,17,progress<.5f?29:26,progress<.5f?8:5,0xff9c744b);
-        stroke(c,progress<.5f?29:26,progress<.5f?8:5,progress<.5f?37:35,progress<.5f?1:15,0xffd0d7dc);
-        if(progress>.25f&&progress<.8f)stroke(c,28,5,37,9,0xffaebec9);
+        if(weaponStyle==KatanaLoadout.Weapon.MOONLIT_EDGE.ordinal()){
+            stroke(c,22,17,29,progress<.5f?18:19,0xff9c744b);
+            stroke(c,29,progress<.5f?18:19,progress<.5f?43:39,progress<.5f?18:20,0xffd0d7dc);
+        }else if(weaponStyle==KatanaLoadout.Weapon.ASHEN_FANG.ordinal()||heavyAttack){
+            stroke(c,22,17,progress<.5f?29:26,progress<.5f?5:12,0xff9c744b);
+            stroke(c,progress<.5f?29:26,progress<.5f?5:12,progress<.5f?38:37,progress<.5f?0:24,0xffd0d7dc);
+            if(progress>.25f&&progress<.8f)stroke(c,28,5,39,12,0xffaebec9);
+        }else{
+            stroke(c,22,17,progress<.5f?29:26,progress<.5f?8:5,0xff9c744b);
+            stroke(c,progress<.5f?29:26,progress<.5f?8:5,progress<.5f?37:35,progress<.5f?1:15,0xffd0d7dc);
+        }
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
     }
     private static void rollFrame(Canvas c,float timer,int loadTier){
