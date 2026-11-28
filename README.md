@@ -28,3 +28,7 @@ See [CONTENT_BIBLE.md](CONTENT_BIBLE.md) for the locked lore, stage encounters a
 
 ## Combat difficulty standard
 The intended difficulty is based on readable telegraphs, stamina commitment, punishable recovery, distinct boss phases, and optional high-risk Mimic encounters. See [DIFFICULTY_AND_COMBAT.md](DIFFICULTY_AND_COMBAT.md). This is the design target; current prototype combat still needs implementation and device playtesting to meet it.
+
+
+## Animation and weapon production lock
+The loadout is capped at three katana variants: Worn Katana, Ashen Fang, and Moonlit Edge. Each has a distinct combat profile and is planned to receive its own light/heavy attack animation. See [ANIMATION_AND_WEAPON_SPEC.md](ANIMATION_AND_WEAPON_SPEC.md). The repository now includes the initial pure-Java katana profiles and delta-time animation clip controller. These are foundations, not proof that final sprite sheets or animations are integrated; the generated Ronin visual is currently a concept reference only.
