@@ -57,7 +57,7 @@ public class GameView extends View {
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
     private void drawWorld(Canvas c){rect(c,0,0,W,H,0xff101522);rect(c,0,235,W,425,0xff202838);fill(c,0xffbd8760);c.drawCircle(785,100,42,p);for(int i=0;i<9;i++){float x=i*150-((cam*.22f)%150);rect(c,x,230+(i%3)*-22,x+90,425,0xff171e2b);}
-        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Chest chest:chests)drawChest(c,chest);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);
+        c.save();c.translate(-cam,0);drawGround(c);drawShrine(c);for(Chest chest:chests)drawChest(c,chest);if(scene==0)drawBlindMonk(c,270);if(scene==1)drawTempleSpirit(c,1040);for(Foe f:foes)drawFoe(c,f);drawHero(c);c.restore();drawHud(c);drawControls(c);
         if(!started)overlay(c,"SHADOWS OF THE FALLEN","A ronin walks where the bells have died.","TAP TO BEGIN");if(dead)overlay(c,"YOU HAVE FALLEN","Lost souls: half remain at the shrine.","TAP TO RISE");if(won)overlay(c,"THE BELL IS SILENT","The road beyond the tower remains unseen.","TAP TO RETURN");if(bannerT>0&&started&&!dead&&!won){round(c,300,105,660,151,7,0xbb090d14);txt(c,banner,330,135,22,0xffe9d7bb);}}
     private void openNearbyChest(){
         for(Chest chest:chests){
@@ -133,7 +133,66 @@ public class GameView extends View {
         }
         c.restore();
     }
-    private void drawFoe(Canvas c,Foe f){if(f.hp<=0)return;float x=f.x,y=425;int col;switch(f.kind){case 1:col=0xff58616a;break;case 2:col=0xff4e8790;break;case 3:col=0xff78604a;break;case 4:col=0xff4a4549;break;case 5:col=0xff3b6970;break;case 6:col=0xff33465c;break;case 7:col=0xff806b5b;break;case 8:col=0xff4b6863;break;case 9:col=0xff403b32;break;case 10:col=0xff78613f;break;case 11:col=0xff60443b;break;default:col=0xff98534b;}float z=f.kind==3||isBoss(f.kind)?1.35f:1;rect(c,x-17*z,y-82*z,x+17*z,y-24,col);fill(c,f.kind==2||f.kind==5?0xffa5d1cb:0xffb78a70);c.drawCircle(x,y-96*z,isBoss(f.kind)?22:14,p);if(f.kind==4)line(c,x+8,y-68,x+43,y-120,6,0xff8d7658);else if(f.kind==5){line(c,x+10,y-55,x+55,y-91,5,0xff987b53);fill(c,0xff68a9a4);c.drawCircle(x+7,y-105,5,p);}else if(f.kind==6)line(c,x+14,y-65,x+58,y-112,6,0xffb0b6b8);else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}else if(f.kind==11){line(c,x-16,y-82,x-30,y-103,5,0xffc8a58b);line(c,x+16,y-82,x+30,y-103,5,0xffc8a58b);fill(c,0xffe2b85c);c.drawCircle(x-7,y-99,3,p);c.drawCircle(x+7,y-99,3,p);}else line(c,x-5,y-68,x-45,y-90,4,0xffc6c5c1);if(f.wind>0){fill(c,isBoss(f.kind)&&f.kind==5?0x8864c5c5:0x88e58a55);c.drawCircle(x,y-75,36+(float)Math.sin(worldTime*18)*6,p);}if(f.flash>0){fill(c,0x99ffffff);c.drawCircle(x,y-70,25,p);}if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}}
+    private void drawBlindMonk(Canvas c,float x){
+        float sway=(float)Math.sin(worldTime*1.35f)*2.2f;
+        float breath=(float)Math.sin(worldTime*2.1f)*1.5f;
+        float y=425+breath;
+        // Blind Monk: bowed silhouette, ash-grey robe, prayer cord and covered eyes.
+        line(c,x-8,y-34,x-13+sway,y-2,10,0xff292b30);
+        line(c,x+8,y-34,x+12+sway,y-2,10,0xff292b30);
+        rect(c,x-21,y-83,x+21,y-29,0xff55534e);
+        line(c,x-19,y-73,x-31+sway,y-27,7,0xff777166);
+        line(c,x+19,y-73,x+28+sway,y-27,7,0xff777166);
+        fill(c,0xffb19c83);c.drawCircle(x,y-96,13,p);
+        // Hood and blindfold are persistent character identifiers.
+        fill(c,0xff37383a);Path hood=new Path();hood.moveTo(x-17,y-97);hood.quadTo(x-15,y-121,x,y-119);hood.quadTo(x+18,y-119,x+17,y-96);hood.close();c.drawPath(hood,p);
+        line(c,x-10,y-94,x+10,y-94,3,0xffc9bda8);
+        line(c,x+18,y-61,x+21+sway,y-5,3,0xff9a815c);
+        fill(c,0xffc6aa70);c.drawCircle(x+21+sway,y-6,3,p);
+        for(int i=0;i<3;i++)line(c,x-15+i*5,y-54,x-12+i*5,y-46,1,0xffc2ae8e);
+    }
+    private void drawTempleSpirit(Canvas c,float x){
+        float drift=(float)Math.sin(worldTime*1.7f)*5f;
+        float alpha=0x55+(int)((Math.sin(worldTime*2.4f)+1)*22);
+        fill(c,(alpha<<24)|0xff78c9c2);
+        c.drawOval(x-13+drift,335,x+13+drift,370,p);
+        c.drawOval(x-22+drift,362,x+22+drift,416,p);
+        fill(c,0x998fe8df);c.drawCircle(x-5+drift,350,2,p);c.drawCircle(x+5+drift,350,2,p);
+        line(c,x-9+drift,402,x-18+drift,423,2,0x6678c9c2);
+        line(c,x+9+drift,402,x+18+drift,423,2,0x6678c9c2);
+    }
+    private void drawFoe(Canvas c,Foe f){
+        if(f.hp<=0)return;
+        float x=f.x, phase=worldTime*(f.kind==2||f.kind==5?5.5f:7.5f);
+        float stride=f.wind>0?0:(float)Math.sin(phase)*2.8f;
+        float bob=(float)Math.sin(phase*0.5f)*1.8f;
+        float y=425+bob-(f.kind==2||f.kind==5?(float)Math.sin(worldTime*3.1f)*5f:0);
+        if(f.stun>0){x+=Math.sin(worldTime*45)*2f;}
+        float z=f.kind==3||isBoss(f.kind)?1.35f:1;
+        int col;
+        switch(f.kind){case 1:col=0xff58616a;break;case 2:col=0xff4e8790;break;case 3:col=0xff78604a;break;case 4:col=0xff4a4549;break;case 5:col=0xff3b6970;break;case 6:col=0xff33465c;break;case 7:col=0xff806b5b;break;case 8:col=0xff4b6863;break;case 9:col=0xff403b32;break;case 10:col=0xff78613f;break;case 11:col=0xff60443b;break;default:col=0xff98534b;}
+        float lean=f.wind>0?(float)Math.sin(Math.min(1f,f.wind)*Math.PI)*7f:0f;
+        c.save();c.rotate(lean,x,y-60*z);
+        rect(c,x-17*z,y-82*z,x+17*z,y-24,col);
+        // Distinct limb cycles make locomotion visible instead of a static colored block.
+        line(c,x-9*z,y-37*z,x-12*z-stride,y-3,7*z,0xff25272b);
+        line(c,x+9*z,y-37*z,x+12*z+stride,y-3,7*z,0xff25272b);
+        line(c,x-13*z,y-70*z,x-25*z-stride,y-49*z,6*z,col);
+        line(c,x+13*z,y-70*z,x+25*z+stride,y-49*z,6*z,col);
+        fill(c,f.kind==2||f.kind==5?0xffa5d1cb:0xffb78a70);
+        c.drawCircle(x,y-96*z,isBoss(f.kind)?22:14,p);
+        if(f.kind==4){line(c,x+8,y-68,x+43,y-120,6,0xff8d7658);line(c,x+43,y-120,x+57,y-126,3,0xff8d7658);}
+        else if(f.kind==5){line(c,x+10,y-55,x+55,y-91,5,0xff987b53);fill(c,0xff68a9a4);c.drawCircle(x+7,y-105,5,p);}
+        else if(f.kind==6){line(c,x+14,y-65,x+58,y-112,6,0xffb0b6b8);}
+        else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
+        else if(f.kind==11){line(c,x-16,y-82,x-30,y-103,5,0xffc8a58b);line(c,x+16,y-82,x+30,y-103,5,0xffc8a58b);fill(c,0xffe2b85c);c.drawCircle(x-7,y-99,3,p);c.drawCircle(x+7,y-99,3,p);}
+        else line(c,x-5,y-68,x-45,y-90,4,0xffc6c5c1);
+        c.restore();
+        if(f.wind>0){fill(c,isBoss(f.kind)&&f.kind==5?0x8864c5c5:0x88e58a55);c.drawCircle(x,y-75,36+(float)Math.sin(worldTime*18)*6,p);}
+        if(f.flash>0){fill(c,0x99ffffff);c.drawCircle(x,y-70,25,p);}
+        if(isBoss(f.kind)){txt(c,f.name,x-95,y-137,16,0xffffd7b0);round(c,x-68,y-125,x+68,y-117,3,0xff40272a);round(c,x-66,y-123,x-66+132*f.hp/f.max,y-119,2,0xffbd5149);if(f.phaseTwo)txt(c,"PHASE II",x-30,y-146,11,0xffffa76e);}
+        else{round(c,x-20,y-120,x+20,y-116,2,0xff241e20);round(c,x-19,y-119,x-19+38*f.hp/f.max,y-117,1,0xffb44743);}
+    }
     private void drawHud(Canvas c){round(c,25,24,270,46,5,0xff3a2024);round(c,28,27,28+236*hp/100,43,3,0xffb44743);round(c,25,52,270,64,4,0xff252a31);round(c,28,54,28+236*st/100,62,3,0xffc49b4c);txt(c,"RONIN  •  "+(scene==0?"ASHEN OUTSKIRTS":scene==1?"SUNKEN TEMPLE":"BELL TOWER"),28,88,17,0xffe5d9c8);txt(c,"SOULS "+souls+"  BANKED "+banked,28,110,14,0xffd1b78f);txt(c,"FLASK "+flasks,28,132,14,0xffd1b78f);}
     private void drawControls(Canvas c){button(c,55,450,145,525,"◀");button(c,155,450,245,525,"▶");button(c,585,450,685,525,"PARRY");button(c,690,450,785,525,"DODGE");button(c,790,450,920,525,"SLASH");button(c,470,450,575,525,"HEAVY");button(c,850,365,920,430,"HEAL");button(c,350,450,455,525,"OPEN");}
     private void button(Canvas c,float l,float t,float r,float b,String s){round(c,l,t,r,b,12,0xaa252b36);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(0xff82715d);c.drawRoundRect(new RectF(l,t,r,b),12,12,p);p.setStyle(Paint.Style.FILL);txt(c,s,l+14,t+45,19,0xfff0dfc7);}
