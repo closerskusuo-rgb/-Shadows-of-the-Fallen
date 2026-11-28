@@ -91,42 +91,60 @@ final class PixelHeroSprites {
         block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
         place(c,x,b);
     }
+    private static float mix(float a,float b,float t){return a+(b-a)*t;}
     private static void attackFrame(Canvas c,float x,float b,float attack,float duration,
                                      int weaponStyle,boolean heavyAttack){
-        float progress=duration<=0?0:1f-attack/duration;
-        int pose=progress<.30f?0:progress<.72f?1:2;
-        baseTorso(c,16,40,pose==1?3:0);
+        float progress=duration<=0?1f:Math.max(0f,Math.min(1f,1f-attack/duration));
+        // Wind-up, committed strike, and recovery blend continuously instead of snapping
+        // between three static poses.
+        float wind=Math.max(0f,1f-progress/.30f);
+        float strike=Math.max(0f,1f-Math.abs(progress-.53f)/.27f);
+        float recover=Math.max(0f,(progress-.72f)/.28f);
+        int lean=(int)(strike*(heavyAttack?5:3)-recover*2);
+        baseTorso(c,16,40,lean);
         block(c,10,29,6,10,0xff202936);block(c,18,29,6,10,0xff202936);
         if(weaponStyle==KatanaLoadout.Weapon.ASHEN_FANG.ordinal()){
-            // Ashen Fang: weighty, broad cleaves; heavy attack commits to an overhead chop.
-            if(heavyAttack){
-                int handY=pose==0?7:pose==1?15:24;
-                int tipX=pose==0?36:pose==1?39:31;
-                int tipY=pose==0?-3:pose==1?5:17;
-                stroke(c,21,18,pose==0?27:pose==1?30:25,handY,0xff9c744b);
-                stroke(c,pose==0?27:pose==1?30:25,handY,tipX,tipY,0xffd0d7dc);
-                if(pose==1){stroke(c,29,8,40,15,0xffb8c6cc);stroke(c,31,11,40,20,0xffb8c6cc);}
-            }else{
-                int handX=pose==0?24:pose==1?31:27;
-                int handY=pose==0?13:pose==1?19:24;
-                stroke(c,21,18,handX,handY,0xff9c744b);
-                stroke(c,handX,handY,pose==0?37:pose==1?39:36,pose==0?4:pose==1?13:27,0xffd0d7dc);
-                if(pose==1)stroke(c,28,4,41,10,0xffb8c6cc);
+            // Broad, weighty cleave. Heavy attack rises overhead, then drives down.
+            float handX=heavyAttack?mix(25,29,wind):mix(23,32,strike);
+            float handY=heavyAttack?mix(17,8,wind)+mix(0,13,progress):mix(14,20,strike);
+            float tipX=heavyAttack?mix(34,29,progress):mix(35,40,strike);
+            float tipY=heavyAttack?mix(-2,23,progress):mix(5,28,strike);
+            stroke(c,21,18,(int)handX,(int)handY,0xff9c744b);
+            stroke(c,(int)handX,(int)handY,(int)tipX,(int)tipY,0xffd0d7dc);
+            if(strike>.18f){
+                stroke(c,(int)handX-1,(int)handY-4,(int)tipX+2,(int)tipY-5,0x99c6d2d8);
+                stroke(c,(int)handX+2,(int)handY+3,(int)tipX+1,(int)tipY+4,0x667f9aa5);
             }
         }else if(weaponStyle==KatanaLoadout.Weapon.MOONLIT_EDGE.ordinal()){
-            // Moonlit Edge: compact, precise thrusts with almost no wasted body movement.
-            int tipX=pose==0?32:pose==1?43:36;
-            int tipY=heavyAttack?(pose==0?16:pose==1?18:19):(pose==0?13:pose==1?15:17);
-            int handX=pose==0?24:pose==1?29:26;
-            int handY=pose==0?19:pose==1?18:20;
-            stroke(c,20,19,handX,handY,0xff9c744b);
-            stroke(c,handX,handY,tipX,tipY,0xffd0d7dc);
-            if(pose==1){stroke(c,tipX-7,tipY-4,tipX+2,tipY-4,0xffb8c6cc);stroke(c,tipX-7,tipY+4,tipX+2,tipY+4,0xffb8c6cc);}
-            if(heavyAttack&&pose==1){baseTorso(c,16,40,4);stroke(c,20,19,29,18,0xff9c744b);stroke(c,29,18,46,18,0xffd0d7dc);}
+            // A quick thrust: compact guard, straight extension, immediate withdrawal.
+            float extension=strike;
+            float handX=mix(24,30,extension)-recover*3;
+            float handY=mix(19,17,extension);
+            float tipX=mix(33,46,extension)-recover*8;
+            float tipY=mix(15,17,extension);
+            if(heavyAttack){tipX-=2;handY+=1;}
+            stroke(c,20,19,(int)handX,(int)handY,0xff9c744b);
+            stroke(c,(int)handX,(int)handY,(int)tipX,(int)tipY,0xffd0d7dc);
+            if(strike>.12f){
+                stroke(c,(int)tipX-8,(int)tipY-3,(int)tipX+1,(int)tipY-3,0x99c6d2d8);
+                stroke(c,(int)tipX-8,(int)tipY+3,(int)tipX+1,(int)tipY+3,0x668da6b4);
+            }
         }else{
-            // Worn Katana: balanced diagonal draw-cut and return to guard.
-            stroke(c,22,17,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,0xff9c744b);
-            stroke(c,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,pose==0?32:pose==1?36:35,pose==0?2:pose==1?5:14,0xffd0d7dc);
+            // Balanced diagonal draw-cut with a readable recoil and return to guard.
+            float handX=mix(24,32,strike)-recover*5;
+            float handY=mix(10,20,strike)-wind*2;
+            float tipX=mix(33,39,strike)-recover*7;
+            float tipY=mix(1,17,strike)+wind*2;
+            stroke(c,22,17,(int)handX,(int)handY,0xff9c744b);
+            stroke(c,(int)handX,(int)handY,(int)tipX,(int)tipY,0xffd0d7dc);
+            if(strike>.16f){
+                stroke(c,(int)handX-2,(int)handY-5,(int)tipX+1,(int)tipY-5,0x99c6d2d8);
+            }
+        }
+        // The red mantle follows the body through the committed part of the swing.
+        if(strike>.25f){
+            block(c,1-(int)(strike*2),22,5,2,0xff87343a);
+            block(c,-1-(int)(strike*3),24,5,5,0xff51262e);
         }
         place(c,x,b);
     }
