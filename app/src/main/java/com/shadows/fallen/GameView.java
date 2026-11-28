@@ -22,7 +22,9 @@ public class GameView extends View {
     private long last=System.nanoTime();
     private float sx=1,sy=1,heroX=150,hp=100,st=100,cam=0,invuln=0,attack=0,dodge=0,dodgeVelocity=0,facing=1,parryWindow=0,attackCd=0,healCd=0,hitStop=0,worldTime=0,jumpHeight=0,jumpVelocity=0,landing=0,criticalStab=0;
     private int scene=0,souls=0,banked=0,flasks=3,checkpoint=0,ownedWeapons=1;
-    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;\n    private int ownedRings=15,ringPage=0;\n    private final int[] ringSlots={0,1,2,3};
+    private int level=1,vigor=0,endurance=0,strength=0,dexterity=0,weaponUpgrade=0,serviceMenu=0,discoveredBonfires=1,armorSet=0,ownedArmors=1;
+    private int ownedRings=15,ringPage=0;
+    private final int[] ringSlots={0,1,2,3};
     private float maxHp=100f,maxSt=100f;
     private boolean left=false,right=false,dead=false,won=false,started=false,heavy=false,bossAwake=false,attackHitConsumed=false,resting=false,jumpAttack=false;
     private int leftPointer=-1,rightPointer=-1;
@@ -185,7 +187,8 @@ public class GameView extends View {
         if(serviceMenu==1&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=4;return;}
         if(serviceMenu==3&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=5;return;}
         if(serviceMenu==5&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=6;return;}
-        if(serviceMenu==6&&y>=180&&y<380){int slot=Math.min(3,Math.max(0,(int)((y-188)/48)));int next=RingLoadout.nextOwned(ownedRings,ringSlots[slot]);ringSlots[slot]=next;save.edit().putInt("ring_slot_"+slot,next).apply();maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);hp=Math.min(hp,maxHp);st=Math.min(st,maxSt);setBanner("RING SLOT "+(slot+1)+" — "+RingLoadout.ring(next).name.toUpperCase());return;}\n        if(serviceMenu==5&&x>=570&&x<=705&&y>=145&&y<=180){serviceMenu=6;return;}\n        if(serviceMenu==6&&y>=180&&y<380){int slot=Math.min(3,Math.max(0,(int)((y-188)/48)));int next=RingLoadout.nextOwned(ownedRings,ringSlots[slot]);ringSlots[slot]=next;save.edit().putInt("ring_slot_"+slot,next).apply();maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);hp=Math.min(hp,maxHp);st=Math.min(st,maxSt);setBanner("RING SLOT "+(slot+1)+" — "+RingLoadout.ring(next).name.toUpperCase());return;}
+        if(serviceMenu==6&&y>=180&&y<380){int slot=Math.min(3,Math.max(0,(int)((y-188)/48)));int next=RingLoadout.nextOwned(ownedRings,ringSlots[slot]);ringSlots[slot]=next;save.edit().putInt("ring_slot_"+slot,next).apply();maxHp=RpgProgression.maxHealth(vigor)*RingLoadout.maxHealthMultiplier(ringSlots);maxSt=RpgProgression.maxStamina(endurance)*RingLoadout.maxStaminaMultiplier(ringSlots);hp=Math.min(hp,maxHp);st=Math.min(st,maxSt);setBanner("RING SLOT "+(slot+1)+" — "+RingLoadout.ring(next).name.toUpperCase());return;}
+
         if(serviceMenu==5&&y>=180&&y<370){int choice=Math.min(EquipmentLoadout.count()-1,Math.max(0,(int)((y-188)/62)));int bit=1<<choice;EquipmentLoadout.Armor selected=EquipmentLoadout.armor(choice);if((ownedArmors&bit)==0){if(souls<selected.cost){setBanner("NOT ENOUGH SOULS");return;}souls-=selected.cost;ownedArmors|=bit;save.edit().putInt("owned_armors",ownedArmors).apply();}armorSet=choice;save.edit().putInt("armor_set",armorSet).apply();setBanner("EQUIPPED — "+selected.name.toUpperCase());return;}
         if(serviceMenu==4&&y>=180&&y<370){int destination=Math.min(2,Math.max(0,(int)((y-188)/62)));if(!FastTravelRegistry.isDiscovered(discoveredBonfires,destination)){setBanner("BONFIRE NOT YET DISCOVERED");return;}if(destination==scene){setBanner("YOU ARE ALREADY HERE");return;}scene=destination;checkpoint=destination;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();serviceMenu=0;setBanner("TRAVELLED TO "+FastTravelRegistry.name(destination).toUpperCase());return;}
         if(serviceMenu==1&&y>=180&&y<380){
