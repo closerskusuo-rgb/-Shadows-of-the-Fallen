@@ -9,6 +9,6 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
-        setContentView(new GameView(this));
+        setContentView(new GameView(this,true));
     }
 }
