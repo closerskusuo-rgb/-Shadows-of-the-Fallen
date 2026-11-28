@@ -9,7 +9,7 @@ import android.graphics.Paint;
  * strike A/B, recovery, hit/stagger, and defeat. No filtered vector silhouettes.
  */
 final class PixelBossSprites {
-    private static final int PX=4;
+    private static final int PX=3;
     private static final Paint PIXEL=new Paint();
     private PixelBossSprites(){}
 
