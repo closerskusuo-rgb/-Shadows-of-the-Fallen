@@ -35,7 +35,7 @@ public class GameView extends View {
     private void txt(Canvas c,String s,float x,float y,float z,int col){fill(c,col);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(z);c.drawText(s,x,y,p);}
     private boolean isBoss(int k){return k==4||k==5||k==6;}
     private void spawnScene(){
-        foes.clear();chests.clear();heroX=150;hp=100;st=100;dead=false;won=false;flasks=3;bossAwake=false;boss=null;
+        foes.clear();chests.clear();heroX=150;hp=100;st=100;dead=false;won=false;flasks=3;bossAwake=false;boss=null;jumpHeight=0;jumpVelocity=0;landing=0;jumpAttack=false;
         if(scene==0){foes.add(new Foe(470,48,11,"HOLLOW PEASANT",0));foes.add(new Foe(690,68,16,"ASHEN GUARD",1));foes.add(new Foe(900,42,13,"BELL HUSK",7));boss=new Foe(1160,300,22,"THE HOLLOW GUARDIAN",4);chests.add(new Chest(340,false));chests.add(new Chest(820,true));setBanner("ASHEN OUTSKIRTS — THE VILLAGE THAT WAITS");}
         else if(scene==1){foes.add(new Foe(450,72,15,"DROWNED ACOLYTE",8));foes.add(new Foe(680,60,13,"TIDE WRAITH",2));foes.add(new Foe(900,86,19,"SHRINE LEECH",9));boss=new Foe(1160,360,24,"THE DROWNED ABBOT",5);chests.add(new Chest(390,true));chests.add(new Chest(830,false));setBanner("SUNKEN TEMPLE — THE PRAYER BENEATH THE WATER");}
         else{foes.add(new Foe(450,58,17,"BELLBOUND ARCHER",10));foes.add(new Foe(680,100,22,"IRON PENITENT",3));foes.add(new Foe(900,76,18,"ASHEN DUELIST",1));boss=new Foe(1160,440,26,"THE ASHEN GENERAL",6);chests.add(new Chest(390,false));chests.add(new Chest(850,true));setBanner("BELL TOWER — THE LAST ORDER");}
