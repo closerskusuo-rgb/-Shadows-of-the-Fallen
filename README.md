@@ -19,3 +19,8 @@ The APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Honest status
 This is an expanded prototype source milestone. Java syntax was checked with local Android API stubs, but the Android APK has not yet been built or tested on a physical device. GitHub Actions is configured to build a debug APK after the project source is pushed.
+
+
+## Current exploration update
+Each of the three stages now contains an optional treasure chest and a Mimic chest. Use the on-screen OPEN control while standing close to a chest. Treasure grants souls and may restore a flask; Mimics awaken and must be defeated.
+See [CONTENT_BIBLE.md](CONTENT_BIBLE.md) for the locked lore, stage encounters and exploration rules.
