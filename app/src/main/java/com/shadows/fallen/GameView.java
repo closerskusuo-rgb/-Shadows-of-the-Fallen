@@ -82,13 +82,15 @@ public class GameView extends View {
         float x=chest.x,y=425;
         if(chest.opened && !chest.mimic)return;
         int wood=chest.mimic?0xff493c35:0xff76502f;
-        rect(c,x-25,y-33,x+25,y-5,wood);
-        rect(c,x-27,y-39,x+27,y-27,chest.opened?0xff342a28:0xff9b7041);
+        float mimicBreath=chest.mimic&&!chest.opened?(float)Math.sin(worldTime*3.4f)*1.8f:0f;
+        float lidTwitch=chest.mimic&&!chest.opened?(float)Math.max(0,Math.sin(worldTime*1.9f))*2.5f:0f;
+        rect(c,x-25,y-33+mimicBreath,x+25,y-5,wood);
+        rect(c,x-27,y-39-lidTwitch,x+27,y-27+mimicBreath,chest.opened?0xff342a28:0xff9b7041);
         rect(c,x-4,y-37,x+4,y-8,0xffc2a15e);
         rect(c,x-28,y-7,x+28,y-3,0xff29252a);
         if(chest.mimic&&!chest.opened){
-            fill(c,0xffd9a34e);c.drawCircle(x-10,y-31,2.8f,p);c.drawCircle(x+10,y-31,2.8f,p);
-            line(c,x-14,y-23,x+14,y-23,2,0xffb98b69);
+            fill(c,0xffd9a34e);c.drawCircle(x-10,y-31+mimicBreath,2.8f,p);c.drawCircle(x+10,y-31+mimicBreath,2.8f,p);
+            line(c,x-14,y-23+mimicBreath,x+14,y-23+mimicBreath,2,0xffb98b69);
         }else if(!chest.opened){
             fill(c,0xffffd27a);c.drawCircle(x,y-32,3,p);
         }
