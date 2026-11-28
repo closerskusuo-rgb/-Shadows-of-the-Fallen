@@ -231,9 +231,15 @@ public class GameView extends View {
         else if(f.kind==6){drawGeneralPose(c,f,x,y,z);}
         else if(f.kind==5){line(c,x+10,y-55,x+55,y-91,5,0xff987b53);fill(c,0xff68a9a4);c.drawCircle(x+7,y-105,5,p);}
         else if(f.kind==6){line(c,x+14,y-65,x+58,y-112,6,0xffb0b6b8);}
-        else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
+        else if(f.kind==10){line(c,x+10,y-65,x+48,y-102,3,0xffa88954);line(c,x+48,y-102,x+25,y-110,2,0xffc8a36b);if(f.wind>0)line(c,x+15,y-70,x+255,y-70,2,0x99e9c477);}
         else if(f.kind==11){line(c,x-16,y-82,x-30,y-103,5,0xffc8a58b);line(c,x+16,y-82,x+30,y-103,5,0xffc8a58b);fill(c,0xffe2b85c);c.drawCircle(x-7,y-99,3,p);c.drawCircle(x+7,y-99,3,p);}
-        else line(c,x-5,y-68,x-45,y-90,4,0xffc6c5c1);
+        else if(f.kind==9){line(c,x-15,y-30,x-35,y-10,7,0xff211f1d);line(c,x+15,y-30,x+34,y-9,7,0xff211f1d);fill(c,0xff9b8060);for(int i=0;i<4;i++)line(c,x-12+i*8,y-46,x-18+i*9,y-29,2,0xffb7a17d);}
+        else if(f.kind==8){line(c,x+12,y-66,x+52,y-78,4,0xff9b8060);line(c,x+52,y-78,x+58,y-75,2,0xffd2c1a2);}
+        else if(f.kind==7){line(c,x-12,y-63,x-39,y-94,3,0xffc2b39a);line(c,x+12,y-63,x+34,y-86,3,0xffc2b39a);if(f.wind>0)c.rotate((float)Math.sin(worldTime*12)*.18f,x,y-65);}
+        else if(f.kind==3){line(c,x+12,y-68,x+46,y-108,8,0xff8a765f);line(c,x+46,y-108,x+56,y-113,4,0xffb6a17c);}
+        else if(f.kind==2){fill(c,0x6678d6d0);c.drawCircle(x,y-82,24+(float)Math.sin(worldTime*9)*4,p);line(c,x+8,y-62,x+40,y-83,3,0xff79c5bc);}
+        else if(f.kind==1){line(c,x+12,y-66,x+48,y-93,4,0xffa6a19a);line(c,x+48,y-93,x+54,y-88,3,0xffb6a17c);}
+        else{line(c,x-5,y-68,x-45,y-90,4,0xffc6c5c1);}
         c.restore();
         if(f.wind>0){if(f.kind==5){fill(c,0x5576d8d1);c.drawOval(x-55,y-14,x+55,y+3,p);for(int i=0;i<2;i++)line(c,x-48,y-7+i*9,x+48,y-7+i*9,3,0x9976d8d1);}else if(f.kind==6){fill(c,0x66e0b66e);c.drawCircle(x,y-72,26+(float)Math.sin(worldTime*22)*5,p);}else{fill(c,0x88e58a55);c.drawCircle(x,y-75,36+(float)Math.sin(worldTime*18)*6,p);}}
         if(f.phaseFlash>0&&isBoss(f.kind)){fill(c,0x66ffd28a);c.drawCircle(x,y-75,48*(f.phaseFlash/.9f),p);}
