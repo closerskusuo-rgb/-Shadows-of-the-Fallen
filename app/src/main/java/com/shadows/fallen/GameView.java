@@ -98,6 +98,8 @@ public class GameView extends View {
                     int reward=scene==2?180:scene==1?140:100;
                     souls+=reward;
                     if(flasks<5)flasks++;
+                    if(scene==1)unlockWeapon(KatanaLoadout.Weapon.ASHEN_FANG);
+                    if(scene==2)unlockWeapon(KatanaLoadout.Weapon.MOONLIT_EDGE);
                     setBanner("TREASURE FOUND  +"+reward+" SOULS");
                 }
                 return;
