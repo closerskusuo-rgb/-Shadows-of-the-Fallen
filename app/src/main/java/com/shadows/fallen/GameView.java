@@ -141,7 +141,7 @@ public class GameView extends View {
         boolean running=left||right;
         if(landing>0){fill(c,0x557b8790);c.drawOval(heroX-23,421,heroX+23,428,p);}
         PixelHeroSprites.draw(c,heroX,425,worldTime,running,facing<0,resting,attack,
-                heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,currentLoadTier().ordinal(),jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab);
+                heavy?weaponProfile().heavyDuration:weaponProfile().lightDuration,dodge,currentLoadTier().ordinal(),jumpHeight,jumpVelocity,landing,jumpAttack,criticalStab,weapon.ordinal(),heavy);
     }
     private void interactNearby(){
         if(Math.abs(heroX-88)<105){if(hasHomuraUtsuwa)flasks=healingCapacity;hp=maxHp;st=maxSt;serviceMenu=1;resting=false;left=false;right=false;setBanner("BONFIRE — THE EMBER IS RESTORED");return;}
