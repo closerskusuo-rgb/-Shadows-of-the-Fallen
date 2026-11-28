@@ -15,10 +15,10 @@ final class PixelBossSprites {
 
     static void draw(Canvas canvas,float x,float baseline,float scale,int kind,float time,
                      float wind,float windDuration,float active,float recover,float flash,
-                     boolean phaseTwo){
+                     boolean phaseTwo,int attackCount){
         int frame;
         if(flash>0) frame=8;
-        else if(active>0) frame=(active>0.17f?5:6);
+        else if(active>0) frame=(attackCount%2==0?5:6);
         else if(wind>0) frame=4;
         else if(recover>0) frame=7;
         else if(Math.abs((float)Math.sin(time*7.2f))>0.72f) frame=((int)(time*7.2f)&1)==0?2:3;
@@ -29,7 +29,7 @@ final class PixelBossSprites {
         canvas.save();
         canvas.translate(x-16*unit,baseline-40*unit);
         canvas.scale(scale,scale);
-        drawFrame(canvas,kind,frame,phaseTwo,time);
+        drawFrame(canvas,kind,frame,phaseTwo,time,attackCount);
         canvas.restore();
     }
 
@@ -51,21 +51,21 @@ final class PixelBossSprites {
         int dx=Math.abs(x2-x1),dy=Math.abs(y2-y1),sx=x1<x2?1:-1,sy=y1<y2?1:-1,err=dx-dy;
         while(true){px(c,x1,y1,1,1,color);if(x1==x2&&y1==y2)break;int e=2*err;if(e>-dy){err-=dy;x1+=sx;}if(e<dx){err+=dx;y1+=sy;}}
     }
-    private static void drawFrame(Canvas c,int kind,int f,boolean phase,float t){
-        if(kind==4) guardian(c,f,phase);
-        else if(kind==5) abbot(c,f,phase,t);
-        else if(kind==6) general(c,f,phase);
-        else if(kind==20) rootboundWidow(c,f,phase,t);
-        else if(kind==21) drownedSerpent(c,f,phase,t);
-        else if(kind==22) bellEater(c,f,phase,t);
-        else if(kind==23) lastOnna(c,f,phase,t);
-        else if(kind==24) firstAsh(c,f,phase,t);
-        else general(c,f,phase);
+    private static void drawFrame(Canvas c,int kind,int f,boolean phase,float t,int attackCount){
+        if(kind==4) guardian(c,f,phase,attackCount);
+        else if(kind==5) abbot(c,f,phase,t,attackCount);
+        else if(kind==6) general(c,f,phase,attackCount);
+        else if(kind==20) rootboundWidow(c,f,phase,t,attackCount);
+        else if(kind==21) drownedSerpent(c,f,phase,t,attackCount);
+        else if(kind==22) bellEater(c,f,phase,t,attackCount);
+        else if(kind==23) lastOnna(c,f,phase,t,attackCount);
+        else if(kind==24) firstAsh(c,f,phase,t,attackCount);
+        else general(c,f,phase,attackCount);
     }
 
     // Secret-boss animation sheets. Each has a distinct silhouette and authored
     // idle / locomotion / telegraph / active / recovery / stagger / defeat poses.
-    private static void rootboundWidow(Canvas c,int f,boolean phase,float t){
+    private static void rootboundWidow(Canvas c,int f,boolean phase,float t,int attackCount){
         int bark=0xff49392f,wood=0xff79583d, bone=0xffc0a887, moss=0xff71805a, ember=0xffc58a55;
         int sway=(f==0||f==1)?(int)(Math.sin(t*3)*1.2):0;
         px(c,12,7+sway,9,8,bone);px(c,10,5+sway,13,4,bark);px(c,13,10+sway,7,2,0xff211c1b);
@@ -79,12 +79,12 @@ final class PixelBossSprites {
         line(c,21,27,27+reach,34,wood);line(c,27+reach,34,31+reach,38,bone);
         line(c,20,17,27+reach,10+(f==5?-5:f==6?7:0),bone);
         if(phase){line(c,7,14,2,7,ember);line(c,25,14,31,7,ember);}
-        if(f==5||f==6){line(c,2-reach,24,12,18,0xffb6a06f);line(c,30+reach,23,22,18,0xffb6a06f);}
+        if(f==5||f==6){line(c,2-reach,24,12,18,0xffb6a06f);line(c,30+reach,23,22,18,0xffb6a06f);if((attackCount&1)==1)line(c,16,17,16+reach,5,ember);}
         if(f==7){px(c,5,28,22,8,bark);line(c,4,34,0,38,moss);}
         if(f==8){px(c,10,13,14,13,0xff8b7962);px(c,14,7,7,3,bone);}
         if(f==9){px(c,3,31,28,6,bark);line(c,2,30,0,38,moss);}
     }
-    private static void drownedSerpent(Canvas c,int f,boolean phase,float t){
+    private static void drownedSerpent(Canvas c,int f,boolean phase,float t,int attackCount){
         int deep=0xff234c53,scale=0xff4d8580,light=0xffa5c0aa,pearl=0xffd5d1b8,water=0xff65bdb2;
         int coil=f==2?-2:f==3?2:0;
         // Long serpentine body coils behind a crowned drowned saint.
@@ -98,13 +98,13 @@ final class PixelBossSprites {
         line(c,23,17,29+sweep,13,scale);line(c,29+sweep,13,34+sweep,17,pearl);
         line(c,29+sweep,13,31+sweep,7,light);
         if(phase){line(c,9,14,4,7,water);line(c,26,14,32,6,water);}
-        if(f==5||f==6){line(c,28,18,36+sweep,25,water);line(c,36+sweep,25,31+sweep,31,light);}
+        if(f==5||f==6){line(c,28,18,36+sweep,25,water);line(c,36+sweep,25,31+sweep,31,light);if((attackCount&1)==1)line(c,30,11,38+sweep,6,pearl);}
         if(f==7){px(c,7,27,22,8,deep);line(c,3,35,0,38,scale);}
         if(f==8){px(c,11,6,13,10,pearl);px(c,14,9,8,3,water);}
         if(f==9){line(c,2,35,12,39,deep);line(c,12,39,29,34,scale);px(c,12,8,12,5,deep);}
         if((f==0||f==1)&&Math.sin(t*2)>0){px(c,15,8,2,1,water);}
     }
-    private static void bellEater(Canvas c,int f,boolean phase,float t){
+    private static void bellEater(Canvas c,int f,boolean phase,float t,int attackCount){
         int iron=0xff34363b,old=0xff716d62,brass=0xffb69a61,glow=0xffd6b66f;
         int swing=f==5?8:f==6?13:f==4?-4:f==7?-2:0;
         // Bell-shaped torso, hanging clapper, and a ring of broken chimes.
@@ -122,10 +122,10 @@ final class PixelBossSprites {
         if(f==7){px(c,5,26,22,9,iron);px(c,2,34,9,4,old);}
         if(f==8){px(c,9,12,17,13,old);px(c,13,4,9,5,glow);}
         if(f==9){px(c,3,30,27,7,iron);line(c,16,25,16,38,brass);}
-        if(f==5||f==6)line(c,5,7,27,7,glow);
+        if(f==5||f==6){line(c,5,7,27,7,glow);if((attackCount&1)==1){line(c,4,3,29,3,glow);line(c,16,1,16,13,brass);}}
         if(Math.sin(t*5)>0.8){px(c,15,32,3,2,glow);}
     }
-    private static void lastOnna(Canvas c,int f,boolean phase,float t){
+    private static void lastOnna(Canvas c,int f,boolean phase,float t,int attackCount){
         int navy=0xff293b52,ivory=0xffd0c4ae,steel=0xffc9d2d8,red=0xff873b42,gold=0xffa98b5e;
         int step=f==2?-2:f==3?2:0;
         px(c,12,4,9,7,ivory);px(c,10,3,13,3,navy);px(c,13,9,7,2,0xff171d27);
@@ -139,14 +139,14 @@ final class PixelBossSprites {
         line(c,22,17,27+arm,14,ivory);line(c,27+arm,14,35+arm,7,steel);
         line(c,20,17,24,14,gold);
         if(f==5){line(c,22,18,32,5,steel);line(c,31,5,36,1,steel);}
-        if(f==6){line(c,22,16,34,23,steel);line(c,33,23,38,25,steel);}
+        if(f==6){line(c,22,16,34,23,steel);line(c,33,23,38,25,steel);}if((f==5||f==6)&&(attackCount&1)==1)line(c,27,13,36,13,red);
         if(phase){line(c,4,10,1,29,red);line(c,6,11,3,31,gold);}
         if(f==7){px(c,6,27,20,8,navy);px(c,2,33,9,4,ivory);}
         if(f==8){px(c,9,11,17,12,0xff7d8995);px(c,13,5,8,3,ivory);}
         if(f==9){px(c,3,31,27,6,navy);line(c,22,30,35,36,steel);}
         if(f==0||f==1){line(c,24,14,29,10+(int)(Math.sin(t*2)*2),gold);}
     }
-    private static void firstAsh(Canvas c,int f,boolean phase,float t){
+    private static void firstAsh(Canvas c,int f,boolean phase,float t,int attackCount){
         int cinder=0xff342d2b,ash=0xff65504a,flame=0xffd17b42,hot=0xffffc06a,bone=0xffa99a82;
         int flare=f==5?8:f==6?13:f==4?-4:f==7?-2:0;
         // Primordial kiln spirit: hollow crown, ember ribs, and streaming ash mantle.
@@ -160,13 +160,13 @@ final class PixelBossSprites {
         }
         line(c,22,17,28+flare,10,flame);line(c,28+flare,10,35+flare,4,hot);
         if(phase){px(c,4,2,3,8,hot);px(c,27,0,4,10,flame);px(c,15,0,3,7,hot);}
-        if(f==5||f==6){line(c,8,16,1-flare,8,hot);line(c,25,16,35+flare,7,hot);}
+        if(f==5||f==6){line(c,8,16,1-flare,8,hot);line(c,25,16,35+flare,7,hot);if((attackCount&1)==1){line(c,16,3,16,0,hot);line(c,16,0,8,6,flame);}}
         if(f==7){px(c,6,25,21,10,cinder);px(c,2,33,9,4,ash);}
         if(f==8){px(c,9,11,18,16,ash);px(c,14,5,8,4,hot);}
         if(f==9){px(c,3,31,27,6,cinder);line(c,16,26,16,39,flame);}
         if(Math.sin(t*7)>0.45){px(c,14,12,3,2,hot);}
     }
-    private static void guardian(Canvas c,int f,boolean phase){
+    private static void guardian(Canvas c,int f,boolean phase,int attackCount){
         int armor=0xff292b32,edge=0xff66615a,light=0xff9b8060,red=0xff81343a,steel=0xffc0b7a5;
         int leg=f==2?-1:f==3?1:0,lean=f==4||f==5?2:f==6?-2:0;
         // Gate captain: heavy helmet, broad pauldrons, ward shield and naginata.
@@ -191,7 +191,7 @@ final class PixelBossSprites {
         if(f==8){px(c,9,10,14,13,0xff77716a);px(c,13,6,7,3,light);}
         if(f==9){px(c,7,29,20,6,armor);px(c,1,31,8,5,edge);line(c,22,30,33,36,light);}
     }
-    private static void abbot(Canvas c,int f,boolean phase,float t){
+    private static void abbot(Canvas c,int f,boolean phase,float t,int attackCount){
         int robe=0xff253e47,mid=0xff41666a,edge=0xff91b5a8,teal=0xff54c2bb,gold=0xff98784d;
         int floatY=(f==0||f==1)?((int)(Math.sin(t*3)*1.2)):0;
         px(c,13,4+floatY,7,7,0xff9ab7a9);px(c,11,5+floatY,11,5,0xff15262d);
@@ -211,7 +211,7 @@ final class PixelBossSprites {
         if(f==8){px(c,10,13,13,13,0xff76958d);px(c,14,5,6,4,edge);}
         if(f==9){px(c,5,30,24,5,robe);px(c,1,34,8,3,mid);px(c,27,31,6,4,gold);}
     }
-    private static void general(Canvas c,int f,boolean phase){
+    private static void general(Canvas c,int f,boolean phase,int attackCount){
         int blue=0xff263e5b,edge=0xff7187a0,ivory=0xffc8c0ac,steel=0xffcbd4d9,gold=0xff9c805c;
         int step=f==2?-2:f==3?2:0;
         px(c,12,3,9,2,gold);px(c,11,5,11,6,0xff202936);px(c,13,7,7,2,0xff151d29);
