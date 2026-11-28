@@ -25,7 +25,8 @@ final class PixelHeroSprites {
         if(resting) seated(c,x,baseline,time);
         else if(dodge>0) runFrame(c,x,baseline,2);
         else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
-        else if(jumpHeight>0&&jumpVelocity>0) jumpTakeoffFrame(c);
+        else if(jumpHeight>0&&jumpVelocity>250f) jumpTakeoffFrame(c);
+        else if(jumpHeight>0&&jumpVelocity>0) jumpAirFrame(c);
         else if(jumpHeight>0&&jumpVelocity<=0) jumpFallFrame(c);
         else if(landing>0) landingFrame(c);
         else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
