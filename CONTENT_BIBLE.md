@@ -41,3 +41,10 @@ Complete all three stages above with: consistent ronin silhouette, 3 normal enem
 
 ## Narrative delivery
 Keep dialogue sparse. Environmental clues and item descriptions reveal the past. Bosses should communicate their old roles through armor, weapons and arena placement. Do not add comic relief, modern slang, or exposition dumps.
+
+
+## Exploration rewards — treasure and mimics
+Every stage contains optional reward detours. Chests are interactable only at close range and never open automatically when the player walks past.
+- **Treasure chest:** grants stage-scaled souls and may restore one flask (maximum five). The Bell Tower chest has the richest reward.
+- **Mimic chest:** a disguised predator. A subtle eye-glint and unnatural seam are clues, but not a guaranteed warning. Opening it awakens a hostile Mimic with its own health bar; defeating it grants enemy souls.
+- Chest placement is optional exploration, not a mandatory gate. Each stage has one ordinary chest and one Mimic chest in the current prototype. Future level expansion may add more only where the stage length supports it.
