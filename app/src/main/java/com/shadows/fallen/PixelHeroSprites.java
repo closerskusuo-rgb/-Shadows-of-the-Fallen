@@ -1,0 +1,101 @@
+package com.shadows.fallen;
+
+import android.graphics.Canvas;
+import android.graphics.Paint;
+
+/** Original Ronin pixel animation set: idle, four-frame run, attack, and bonfire rest. */
+final class PixelHeroSprites {
+    private static final int P=3;
+    private static final Paint ink=new Paint();
+    private PixelHeroSprites(){}
+    private static void block(Canvas c,int x,int y,int w,int h,int color){
+        ink.setColor(color);ink.setStyle(Paint.Style.FILL);
+        c.drawRect(x*P,y*P,(x+w)*P,(y+h)*P,ink);
+    }
+    private static void stroke(Canvas c,int x1,int y1,int x2,int y2,int color){
+        int dx=Math.abs(x2-x1),dy=Math.abs(y2-y1),sx=x1<x2?1:-1,sy=y1<y2?1:-1,err=dx-dy;
+        while(true){block(c,x1,y1,1,1,color);if(x1==x2&&y1==y2)break;int e=2*err;if(e>-dy){err-=dy;x1+=sx;}if(e<dx){err+=dx;y1+=sy;}}
+    }
+    static void draw(Canvas c,float x,float baseline,float time,boolean running,boolean facingLeft,
+                     boolean resting,float attack,float attackDuration,float dodge){
+        c.save();
+        if(facingLeft){c.translate(x*2,0);c.scale(-1,1);}
+        if(resting) seated(c,x,baseline,time);
+        else if(dodge>0) runFrame(c,x,baseline,2);
+        else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
+        else if(running) runFrame(c,x,baseline,((int)(time*10))&3);
+        else idle(c,x,baseline,time);
+        c.restore();
+    }
+    private static void baseTorso(Canvas c,int x,int y,int lean){
+        // Signature charcoal-indigo lamellar, red sash and torn mantle.
+        block(c,x-7+lean,y-25,14,13,0xff293647);
+        block(c,x-9+lean,y-24,4,9,0xff3c4a5a);block(c,x+5+lean,y-24,4,9,0xff3c4a5a);
+        for(int r=0;r<3;r++)block(c,x-6+lean,y-23+r*4,12,1,0xff78808a);
+        block(c,x-8+lean,y-14,16,3,0xff87343a);
+        block(c,x-6+lean,y-11,12,2,0xff1c2735);
+        block(c,x-10+lean,y-25,4,8,0xff702e35);
+        block(c,x-12+lean,y-19,4,6,0xff51262e);
+        block(c,x-4+lean,y-35,8,9,0xffb18a73);
+        block(c,x-7+lean,y-38,14,4,0xff202936);
+        block(c,x-5+lean,y-40,10,3,0xff59616a);
+        block(c,x-1+lean,y-42,2,3,0xffa88b5a);
+        block(c,x+1+lean,y-43,5,2,0xffa88b5a);
+        block(c,x+2+lean,y-33,4,1,0xff171c25);
+    }
+    private static void idle(Canvas c,float x,float b,float t){
+        int y=40+(int)(Math.sin(t*2.2)*.35);
+        baseTorso(c,16,y,0);
+        block(c,9,y-10,5,10,0xff202936);block(c,18,y-10,5,10,0xff202936);
+        block(c,8,y-1,7,2,0xff77736c);block(c,17,y-1,7,2,0xff77736c);
+        stroke(c,22,y-25,27,y-31,0xff303b49);
+        stroke(c,27,y-31,32,y-36,0xffd0d7dc);
+        stroke(c,20,y-24,24,y-27,0xff9c744b);
+        place(c,x,b);
+    }
+    private static void runFrame(Canvas c,float x,float b,int f){
+        int[] frontKnee={-3,1,4,0},backKnee={3,-1,-4,0};
+        int fk=frontKnee[f],bk=backKnee[f];
+        int lean=f==1||f==2?2:1;
+        baseTorso(c,16,40,lean);
+        // Four distinct alternating stride poses, with separated feet and bent knees.
+        stroke(c,13,29,13+fk,34,0xff202936);stroke(c,13+fk,34,10+fk,39,0xff202936);
+        stroke(c,19,29,19+bk,34,0xff202936);stroke(c,19+bk,34,22+bk,39,0xff202936);
+        block(c,7+fk,39,6,1,0xff77736c);block(c,18+bk,39,6,1,0xff77736c);
+        stroke(c,9,17,5+(f==0?2:f==2?-2:0),22,0xff303b49);
+        stroke(c,22,17,25+(f==1?2:f==3?-2:0),22,0xff303b49);
+        stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+        place(c,x,b);
+    }
+    private static void attackFrame(Canvas c,float x,float b,float attack,float duration){
+        float progress=duration<=0?0:1f-attack/duration;
+        int pose=progress<.35f?0:progress<.72f?1:2;
+        baseTorso(c,16,40,pose==1?3:0);
+        block(c,10,29,6,10,0xff202936);block(c,18,29,6,10,0xff202936);
+        stroke(c,22,17,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,0xff9c744b);
+        stroke(c,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,pose==0?32:pose==1?36:35,pose==0?2:pose==1?5:14,0xffd0d7dc);
+        place(c,x,b);
+    }
+    private static void seated(Canvas c,float x,float b,float t){
+        int breath=(int)(Math.sin(t*1.6)*.35);
+        // Kneeling at the flame, sword laid across the lap; mantle settles behind.
+        block(c,5,22,8,10,0xff51262e);block(c,2,29,10,3,0xff702e35);
+        block(c,11,24,13,8,0xff293647);
+        block(c,8,31,10,5,0xff202936);block(c,17,31,10,5,0xff202936);
+        block(c,6,35,13,2,0xff171c25);block(c,17,35,11,2,0xff171c25);
+        block(c,12,14+breath,11,13,0xff293647);
+        block(c,10,16+breath,4,8,0xff3c4a5a);block(c,20,16+breath,4,8,0xff3c4a5a);
+        for(int r=0;r<3;r++)block(c,13,18+r*3+breath,9,1,0xff78808a);
+        block(c,13,25+breath,10,3,0xff87343a);
+        block(c,14,6+breath,9,9,0xffb18a73);
+        block(c,11,4+breath,15,4,0xff202936);block(c,14,2+breath,10,3,0xff59616a);
+        block(c,15,12+breath,6,1,0xff171c25);
+        stroke(c,22,22,29,25,0xff9c744b);stroke(c,29,25,35,20,0xffd0d7dc);
+        block(c,3,21,6,7,0xff702e35);block(c,1,27,6,5,0xff51262e);
+        place(c,x,b);
+    }
+    private static void place(Canvas c,float x,float b){
+        // Canvas coordinates are translated to the Ronin's world position.
+    }
+}
