@@ -37,7 +37,7 @@
 **Landmarks:** exterior stair, hanging prayer bells, collapsed armory, wind bridge, bell chamber. Hazards: bell shockwaves travel along the floor with a visible ring; jump/dodge timing is learnable.
 
 ## First playable milestone
-Complete all three stages above with: consistent ronin silhouette, 3 normal enemy families per stage, one multi-phase boss per stage, readable attack telegraphs, checkpoints at stage entrances, healing flasks, stamina, dodge, parry, death/soul recovery, and a clear transition after each boss. The Hollow King remains a later final-game boss, not a rushed placeholder in this milestone.
+Complete all three stages above with: consistent ronin silhouette, 3 normal enemy families per stage, one multi-phase boss per stage, readable attack telegraphs, checkpoints at stage entrances, Homura no Utsuwa healing, stamina, dodge, parry, death/soul recovery, and a clear transition after each boss. The Hollow King remains a later final-game boss, not a rushed placeholder in this milestone.
 
 ## Narrative delivery
 Keep dialogue sparse. Environmental clues and item descriptions reveal the past. Bosses should communicate their old roles through armor, weapons and arena placement. Do not add comic relief, modern slang, or exposition dumps.
@@ -48,3 +48,7 @@ Every stage contains optional reward detours. Chests are interactable only at cl
 - **Treasure chest:** grants stage-scaled souls and may restore one flask (maximum five). The Bell Tower chest has the richest reward.
 - **Mimic chest:** a disguised predator. A subtle eye-glint and unnatural seam are clues, but not a guaranteed warning. Opening it awakens a hostile Mimic with its own health bar; defeating it grants enemy souls.
 - Chest placement is optional exploration, not a mandatory gate. Each stage has one ordinary chest and one Mimic chest in the current prototype. Future level expansion may add more only where the stage length supports it.
+
+
+## Homura no Utsuwa — first discovery
+The ronin does not begin with a healing relic in his inventory. In the Ashen Outskirts, a small vessel rests beside the first shrine. Interacting with it grants **Homura no Utsuwa**, which holds a coal taken from the First Flame. The Blind Monk points the ronin toward the vessel and explains that resting at a shrine rekindles its ember. Its initial capacity is three charges; capacity can later be strengthened up to five. Never call it an Estus Flask or Flask in player-facing text.
