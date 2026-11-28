@@ -17,12 +17,17 @@ final class PixelHeroSprites {
         while(true){block(c,x1,y1,1,1,color);if(x1==x2&&y1==y2)break;int e=2*err;if(e>-dy){err-=dy;x1+=sx;}if(e<dx){err+=dx;y1+=sy;}}
     }
     static void draw(Canvas c,float x,float baseline,float time,boolean running,boolean facingLeft,
-                     boolean resting,float attack,float attackDuration,float dodge){
+                     boolean resting,float attack,float attackDuration,float dodge,
+                     float jumpHeight,float jumpVelocity,float landing,boolean jumpAttack){
         c.save();
-        c.translate(x-16*P,baseline-40*P);
+        c.translate(x-16*P,baseline-jumpHeight-40*P);
         if(facingLeft){c.translate(32*P,0);c.scale(-1,1);}
         if(resting) seated(c,x,baseline,time);
         else if(dodge>0) runFrame(c,x,baseline,2);
+        else if(jumpHeight>0&&jumpAttack&&attack>0) jumpAttackFrame(c,attack,attackDuration);
+        else if(jumpHeight>0&&jumpVelocity>0) jumpTakeoffFrame(c);
+        else if(jumpHeight>0) jumpAirFrame(c);
+        else if(landing>0) landingFrame(c);
         else if(attack>0) attackFrame(c,x,baseline,attack,attackDuration);
         else if(running) runFrame(c,x,baseline,((int)(time*10))&3);
         else idle(c,x,baseline,time);
@@ -77,6 +82,39 @@ final class PixelHeroSprites {
         stroke(c,22,17,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,0xff9c744b);
         stroke(c,pose==0?25:pose==1?31:27,pose==0?8:pose==1?12:19,pose==0?32:pose==1?36:35,pose==0?2:pose==1?5:14,0xffd0d7dc);
         place(c,x,b);
+    }
+    private static void jumpTakeoffFrame(Canvas c){
+        baseTorso(c,16,39,2);
+        stroke(c,13,28,9,33,0xff202936);stroke(c,9,33,7,37,0xff202936);
+        stroke(c,19,28,22,32,0xff202936);stroke(c,22,32,25,36,0xff202936);
+        stroke(c,9,17,5,23,0xff303b49);stroke(c,22,17,25,22,0xff303b49);
+        stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void jumpAirFrame(Canvas c){
+        baseTorso(c,16,37,-1);
+        stroke(c,12,27,8,31,0xff202936);stroke(c,8,31,11,34,0xff202936);
+        stroke(c,19,27,23,30,0xff202936);stroke(c,23,30,21,34,0xff202936);
+        stroke(c,9,17,5,22,0xff303b49);stroke(c,22,17,25,22,0xff303b49);
+        stroke(c,24,23,29,18,0xff9c744b);stroke(c,29,18,34,12,0xffd0d7dc);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void landingFrame(Canvas c){
+        baseTorso(c,16,41,2);
+        block(c,7,29,8,8,0xff202936);block(c,17,29,8,8,0xff202936);
+        block(c,5,36,11,3,0xff77736c);block(c,17,36,11,3,0xff77736c);
+        stroke(c,22,19,27,24,0xff9c744b);stroke(c,27,24,33,19,0xffd0d7dc);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
+    }
+    private static void jumpAttackFrame(Canvas c,float attack,float duration){
+        float progress=duration<=0?0:1f-attack/duration;
+        baseTorso(c,16,37,progress<.5f?2:-1);
+        stroke(c,12,27,8,31,0xff202936);stroke(c,8,31,11,34,0xff202936);
+        stroke(c,19,27,23,30,0xff202936);stroke(c,23,30,21,34,0xff202936);
+        stroke(c,22,17,progress<.5f?29:26,progress<.5f?8:5,0xff9c744b);
+        stroke(c,progress<.5f?29:26,progress<.5f?8:5,progress<.5f?37:35,progress<.5f?1:15,0xffd0d7dc);
+        if(progress>.25f&&progress<.8f)stroke(c,28,5,37,9,0xffaebec9);
+        block(c,2,22,5,2,0xff87343a);block(c,0,24,4,5,0xff51262e);
     }
     private static void seated(Canvas c,float x,float b,float t){
         int breath=(int)(Math.sin(t*1.6)*.35);
