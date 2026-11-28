@@ -57,12 +57,29 @@ public class GameView extends View {
                 else f.wind=f.kind==10?.9f:f.kind==2?.42f:.58f;
                 f.windDuration=f.wind;
             }
-            if(f.wind>0&&f.wind<.17f&&f.cool<=0){f.attackCount++;f.active=f.kind==5?.34f:f.kind==6?.16f:.22f;f.recover=f.kind==4?.62f:f.kind==5?.78f:f.kind==6?.42f:.25f;f.cool=f.kind==4?(f.phaseTwo?.92f:1.42f):f.kind==5?(f.phaseTwo?1.9f:1.55f):f.kind==6?(f.attackCount%3==0?1.15f:.48f):(f.kind==10?1.75f:1.25f);if(ad<reach+34&&dodge<=0&&invuln<=0){if(parryWindow>0){parryWindow=0;f.stun=b?1.55f:1.25f;f.parryStagger=b?1.35f:1.10f;f.wind=0;f.active=0;f.recover=b?.85f:.55f;f.flash=.22f;souls+=b?8:4;hitStop=.12f;setBanner("PERFECT PARRY — STAGGER! PRESS ATTACK TO STAB");}else{hp-=f.damage;invuln=.68f;if(hp<=0)fall();}}}
+            // Resolve an enemy strike during its active frames, never on the wind-up transition.
+            if(f.active>0&&!f.attackResolved){
+                f.attackResolved=true;
+                if(ad<reach+34&&dodge<=0&&invuln<=0){
+                    if(parryWindow>0&&Math.signum(f.x-heroX)==facing){
+                        parryWindow=0;f.stun=b?1.55f:1.25f;f.parryStagger=b?1.35f:1.10f;f.wind=0;f.active=0;f.recover=b?.85f:.55f;f.flash=.22f;souls+=b?8:4;hitStop=.12f;setBanner("PERFECT PARRY — STAGGER! PRESS ATTACK TO STAB");
+                    }else{
+                        hp-=f.damage;invuln=.68f;if(hp<=0)fall();
+                    }
+                }
+            }
+            if(f.wind>0&&f.wind<.17f&&f.cool<=0){
+                f.attackCount++;
+                f.active=f.kind==5?.34f:f.kind==6?.16f:.22f;
+                f.attackResolved=false;
+                f.recover=f.kind==4?.62f:f.kind==5?.78f:f.kind==6?.42f:.25f;
+                f.cool=f.kind==4?(f.phaseTwo?.92f:1.42f):f.kind==5?(f.phaseTwo?1.9f:1.55f):f.kind==6?(f.attackCount%3==0?1.15f:.48f):(f.kind==10?1.75f:1.25f);
+            }
             float phaseGate=f.kind==5?.50f:f.kind==6?.60f:.55f;
             if(b&&f.hp<f.max*phaseGate&&!f.phaseTwo){f.phaseTwo=true;f.phaseFlash=.9f;f.speed*=1.35f;f.damage+=5;f.cool=.55f;setBanner(f.kind==4?"THE WARD SPLINTERS — PHASE II":f.kind==5?"THE CENSER BREAKS — PHASE II":"THE GENERAL REMEMBERS — PHASE II");}
         }
         if(!bossAwake){boolean adds=false;for(Foe f:foes)if(!isBoss(f.kind)&&f.hp>0)adds=true;if(!adds){bossAwake=true;setBanner(boss.name+" — BOSS ENCOUNTER");}}
-        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=heavy?wp.heavyDamage:wp.lightDamage;if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
+        if(attack>0&&!attackHitConsumed){boolean didHit=false;KatanaLoadout.Profile wp=weaponProfile();float attackReach=wp.reach+(jumpAttack?18f:0f);float attackDamage=heavy?wp.heavyDamage:wp.lightDamage;if(jumpAttack)attackDamage*=1.12f;for(Foe f:foes)if(f.hp>0&&(!isBoss(f.kind)||bossAwake)&&Math.abs(f.x-heroX)<attackReach&&((f.x-heroX)*facing>=-12)&&(f.flash<=0||(criticalStab>0&&f.parryStagger>0))){boolean execute=criticalStab>0&&f.parryStagger>0&&Math.abs(f.x-heroX)<105;float damage=execute?(isBoss(f.kind)?f.max*.24f:f.hp):attackDamage;f.hp=Math.max(0,f.hp-damage);f.flash=execute?.48f:.34f;f.stun=execute?0:(heavy?wp.stagger*.24f:.24f);if(execute){f.parryStagger=0;f.stun=0;f.flash=.62f;criticalStab=0;hitStop=.16f;setBanner("CRITICAL STAB!");}else hitStop=.045f;didHit=true;if(f.hp==0){if(isBoss(f.kind)){f.deathTimer=1.65f;f.deathElapsed=0;}souls+=isBoss(f.kind)?300:35+f.kind*10;setBanner(isBoss(f.kind)?"BOSS DEFEATED":"FOE VANQUISHED");}}if(didHit)attackHitConsumed=true;}
         boolean clear=true;for(Foe f:foes)if(f.hp>0||f.deathTimer>0)clear=false;if(clear){if(scene<2){scene++;checkpoint=scene;save.edit().putInt("checkpoint",checkpoint).apply();spawnScene();}else{won=true;banked+=souls;save.edit().putInt("souls",banked).apply();setBanner("THE BELL IS SILENT");}}
     }
     private void fall(){dead=true;banked=Math.max(0,banked+souls/2);souls=0;save.edit().putInt("souls",banked).apply();}
@@ -344,5 +361,5 @@ public class GameView extends View {
         attack=useHeavy?wp.heavyDuration:wp.lightDuration;attackHitConsumed=false;
     }
     private static class Chest{float x;boolean mimic,opened;Chest(float x,boolean mimic){this.x=x;this.mimic=mimic;}}
-    private static class Foe{float x,hp,max,damage,speed,wind,windDuration,cool,flash,stun,parryStagger,phaseFlash,active,recover,deathTimer,deathElapsed;int kind,attackCount;String name;boolean phaseTwo=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:k==11?82:68;}}
+    private static class Foe{float x,hp,max,damage,speed,wind,windDuration,cool,flash,stun,parryStagger,phaseFlash,active,recover,deathTimer,deathElapsed;int kind,attackCount;String name;boolean phaseTwo=false,attackResolved=false;Foe(float x,float hp,float dmg,String n,int k){this.x=x;this.hp=this.max=hp;damage=dmg;name=n;kind=k;speed=k>=4?68:k==3?48:k==2?105:k==10?95:k==11?82:68;}}
 }
