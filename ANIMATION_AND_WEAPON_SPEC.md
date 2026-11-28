@@ -1,0 +1,77 @@
+# Animation & Katana Production Lock
+
+## Production rule
+The playable build has exactly three obtainable katana variants at most. No fourth katana, reskin-only duplicate, or random weapon drop may be added without changing this design lock. The Nameless Ronin's armor, kabuto, broken crescent crest, red sash, mantle, body proportions, and silhouette remain consistent across all animations and stages.
+
+## The three katana
+
+### 1. Worn Katana — starting weapon
+- Story: the ronin's old, familiar blade.
+- Silhouette: modest-length, slightly weathered single-edged blade; dark wrapped hilt and plain iron guard.
+- Combat identity: balanced and responsive.
+- Light attack: quick horizontal cut.
+- Heavy attack: committed diagonal cut with moderate recovery.
+- Gameplay: baseline stamina cost, reach, damage, and recovery.
+
+### 2. Ashen Fang — heavy weapon
+- Story: forged from iron recovered near the burned royal armory.
+- Silhouette: visibly broader spine and heavier tip, soot-darkened steel, restrained ember-colored hamon; not oversized.
+- Combat identity: slow, deliberate, high impact.
+- Light attack: short heavy draw-cut; slower than Worn Katana.
+- Heavy attack: two-handed overhead cleave with a strong impact pause.
+- Gameplay: highest damage and stagger, highest stamina cost, longest recovery, slightly shorter effective reach.
+
+### 3. Moonlit Edge — swift weapon
+- Story: a temple-forged blade associated with the spirits beneath the Sunken Temple.
+- Silhouette: slim pale-steel blade, understated blue-green temper line, dark blue-grey scabbard.
+- Combat identity: fast precision and controlled follow-up.
+- Light attack: quick rising cut followed by a distinct second-beat follow-up when timed.
+- Heavy attack: flowing thrust-and-return cut; lower stagger than Ashen Fang.
+- Gameplay: lowest stamina cost, fastest recovery, lower per-hit damage, slightly longer reach.
+
+## Animation deliverables
+Every animation uses a consistent pivot, foot baseline, canvas size, palette, and silhouette. No frame may change the helmet, crest, armor layout, sash position, mantle length, or body proportions.
+
+### Ronin
+- Idle loop: 4 frames; subtle breathing, mantle movement, blade sheathed.
+- Walk: 6 frames; controlled foot placement.
+- Run: 8 frames; forward lean and mantle trailing.
+- Katana draw: 4 frames; left-hip draw, one-shot.
+- Light attacks: weapon-specific; Worn 4 frames, Ashen 5 frames, Moonlit 5 frames.
+- Heavy attacks: weapon-specific; Worn 6 frames, Ashen 8 frames, Moonlit 6 frames.
+- Dodge/roll: 6 frames.
+- Parry: 4 frames, with a distinct successful-parry spark.
+- Hit reaction: 3 frames.
+- Death: 6 frames.
+- Healing: 5 frames, with a committed flask-use pose.
+
+### Enemies and bosses
+Each enemy family receives idle, locomotion, telegraph, active attack, recovery, hit, and death poses. Telegraphs must be visually distinguishable from active frames.
+- Hollow Peasant, Ashen Guard, Bell Husk.
+- Drowned Acolyte, Tide Wraith, Shrine Leech.
+- Bellbound Archer, Iron Penitent, Ashen Duelist.
+- Hollow Guardian, Drowned Abbot, Ashen General: dedicated phase-transition and signature-attack animations, not generic recolors.
+- Mimic: convincing closed-chest idle, readable eye/hinge tell, awakening unfold, lunge, recovery, stagger, and death.
+
+## Implementation requirements
+- Store sprite sheets under app/src/main/assets/sprites/ and keep frame metadata in code or a small atlas manifest.
+- Use nearest-neighbor sampling; disable filtering and mipmapping for pixel-art sprites.
+- Animation timing is delta-time based, not tied to device frame rate.
+- Keep a separate attack hitbox active only on designated active frames. Wind-up and recovery frames must not deal damage.
+- Hit-stop, hit flash, dust, slash arcs, sparks, and boss phase effects are separate layers.
+- Weapon selection changes both the sprite/weapon overlay and combat timing/stat profile.
+- Touch controls remain usable in landscape on small Android screens.
+- Preserve readable enemy telegraphs, stamina commitment, punish windows, and boss phase rhythms. Difficulty is tuned through playtesting, not inflated enemy HP.
+
+## Acceptance checklist
+- All three katana variants are visually distinguishable in gameplay and inventory.
+- Each weapon has visibly different light and heavy attack animations.
+- No weapon exceeds the three-variant cap.
+- Ronin identity remains stable in every frame and stage.
+- Every enemy/boss telegraph and active attack can be distinguished.
+- No attack damages outside its active frames.
+- Animation playback is consistent at variable frame rates.
+- Android debug APK builds and the combat loop is tested on-device before being called complete.
+
+## Asset status
+A first Ronin sprite-sheet concept has been generated for visual direction. It is not yet integrated or approved as a runtime atlas. Enemy, boss, Mimic, environment, and weapon-specific final sprite sheets remain production work.
