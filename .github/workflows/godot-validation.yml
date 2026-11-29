@@ -18,8 +18,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Import and parse Godot project
+        shell: bash
         run: |
-          docker run --rm \
+          set -o pipefail
+          output=$(docker run --rm \
             -v "$PWD/godot:/project" \
             barichello/godot-ci:4.3 \
-            godot --headless --editor --path /project --quit
+            godot --headless --editor --path /project --quit 2>&1) || {
+              echo "$output"
+              exit 1
+            }
+          echo "$output"
+          if echo "$output" | grep -E "SCRIPT ERROR|Parse Error|Failed to load script"; then
+            exit 1
+          fi
