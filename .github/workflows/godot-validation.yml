@@ -1,0 +1,25 @@
+name: Godot Project Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and parse Godot project
+        run: |
+          docker run --rm \
+            -v "$PWD/godot:/project" \
+            barichello/godot-ci:4.3 \
+            godot --headless --editor --path /project --quit
