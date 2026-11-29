@@ -1,0 +1,63 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ronin_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/ronin_animation_controller.gd" id="2_anim"]
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_touch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1600, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(34, 108)
+
+[node name="MotionTest" type="Node2D"]
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.055, 0.047, 0.055, 1)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(640, 632)
+
+[node name="FloorShape" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="FloorVisual" type="ColorRect" parent="Floor"]
+offset_left = -800.0
+offset_top = -24.0
+offset_right = 800.0
+offset_bottom = 24.0
+color = Color(0.16, 0.14, 0.15, 1)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(340, 560)
+script = ExtResource("1_player")
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(0, -82)
+scale = Vector2(1.1, 1.1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, -54)
+shape = SubResource("RectangleShape2D_player")
+
+[node name="AnimationController" type="Node" parent="Player"]
+script = ExtResource("2_anim")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -120)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="FloorHint" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 26.0
+offset_right = 900.0
+offset_bottom = 62.0
+text = "RONIN MOTION TEST  |  A/D or ←/→ Move  |  Space Jump  |  Shift Dodge"
+theme_override_colors/font_color = Color(0.72, 0.67, 0.62, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("3_touch")

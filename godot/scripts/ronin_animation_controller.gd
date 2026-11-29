@@ -1,0 +1,113 @@
+extends Node
+class_name RoninAnimationController
+
+## Locomotion and combat are intentionally separate animation banks.
+## Combat SpriteFrames can be assigned later without changing the movement controller.
+@export var locomotion_atlas: Texture2D
+@export var combat_frames: SpriteFrames
+@onready var sprite: AnimatedSprite2D = get_node_or_null("../BodySprite") as AnimatedSprite2D
+
+var locomotion_frames: SpriteFrames
+var _active_bank: StringName = &""
+var _last_animation: StringName = &""
+var _facing := 1
+var _resting := false
+
+const CELL_SIZE := Vector2i(192, 171)
+const ATLAS_COLUMNS := 4
+
+func _ready() -> void:
+	if locomotion_atlas == null:
+		locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
+	_build_locomotion_bank()
+	if sprite != null:
+		sprite.sprite_frames = locomotion_frames
+		sprite.animation = &"idle"
+		sprite.play()
+		_active_bank = &"locomotion"
+
+func _build_locomotion_bank() -> void:
+	locomotion_frames = SpriteFrames.new()
+	var clips := {
+		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
+		"walk": {"cells": [2, 3], "fps": 7.0, "loop": true},
+		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
+		"jump_takeoff": {"cells": [6, 6], "fps": 9.0, "loop": false},
+		"jump_air": {"cells": [7], "fps": 6.0, "loop": true},
+		"fall": {"cells": [8], "fps": 6.0, "loop": true},
+		"landing": {"cells": [9, 9], "fps": 12.0, "loop": false},
+		"dodge": {"cells": [10, 10, 10], "fps": 12.0, "loop": false},
+		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true}
+	}
+	for clip_name in clips:
+		locomotion_frames.add_animation(clip_name)
+		locomotion_frames.set_animation_speed(clip_name, clips[clip_name].fps)
+		locomotion_frames.set_animation_loop(clip_name, clips[clip_name].loop)
+		for cell_index in clips[clip_name].cells:
+			var atlas_frame := AtlasTexture.new()
+			atlas_frame.atlas = locomotion_atlas
+			var col := cell_index % ATLAS_COLUMNS
+			var row := int(cell_index / ATLAS_COLUMNS)
+			atlas_frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
+			locomotion_frames.add_frame(clip_name, atlas_frame)
+
+func set_facing(direction: int) -> void:
+	if direction == 0:
+		return
+	_facing = 1 if direction > 0 else -1
+	if sprite != null:
+		sprite.flip_h = _facing < 0
+
+func set_resting(value: bool) -> void:
+	_resting = value
+	if _resting:
+		_play_locomotion(&"bonfire_sit")
+
+func update_locomotion(axis: float, vertical_speed: float, grounded: bool, dodging: bool, just_landed: bool = false, running: bool = false) -> void:
+	if sprite == null or _resting:
+		return
+	if dodging:
+		_play_locomotion(&"dodge")
+	elif not grounded:
+		if vertical_speed < -35.0:
+			_play_locomotion(&"jump_air")
+		else:
+			_play_locomotion(&"fall")
+	elif just_landed:
+		_play_locomotion(&"landing")
+	elif absf(axis) > 0.1:
+		if running:
+			_play_locomotion(&"run")
+		else:
+			_play_locomotion(&"walk")
+	else:
+		_play_locomotion(&"idle")
+
+func play_jump_takeoff() -> void:
+	_play_locomotion(&"jump_takeoff")
+
+func play_combat(animation_name: StringName) -> bool:
+	if combat_frames == null or not combat_frames.has_animation(animation_name):
+		return false
+	if sprite == null:
+		return false
+	sprite.sprite_frames = combat_frames
+	_active_bank = &"combat"
+	_last_animation = animation_name
+	sprite.play(animation_name)
+	return true
+
+func return_to_locomotion(animation_name: StringName = &"idle") -> void:
+	_play_locomotion(animation_name)
+
+func _play_locomotion(animation_name: StringName) -> void:
+	if sprite == null or locomotion_frames == null:
+		return
+	if _active_bank != &"locomotion":
+		sprite.sprite_frames = locomotion_frames
+		_active_bank = &"locomotion"
+		_last_animation = &""
+	if _last_animation == animation_name and sprite.is_playing():
+		return
+	_last_animation = animation_name
+	sprite.play(animation_name)
