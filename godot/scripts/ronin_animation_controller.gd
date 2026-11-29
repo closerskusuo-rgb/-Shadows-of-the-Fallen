@@ -46,8 +46,9 @@ func _build_locomotion_bank() -> void:
 		for cell_index in clips[clip_name].cells:
 			var atlas_frame := AtlasTexture.new()
 			atlas_frame.atlas = locomotion_atlas
-			var col := cell_index % ATLAS_COLUMNS
-			var row := int(cell_index / ATLAS_COLUMNS)
+			var cell_number: int = int(cell_index)
+			var col: int = cell_number % ATLAS_COLUMNS
+			var row: int = int(cell_number / ATLAS_COLUMNS)
 			atlas_frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
 			locomotion_frames.add_frame(clip_name, atlas_frame)
 
