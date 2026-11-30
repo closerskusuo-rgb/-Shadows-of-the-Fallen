@@ -129,7 +129,6 @@ func _physics_process(delta: float) -> void:
 	var just_landed := grounded_now and not _was_grounded
 	if just_landed:
 		landed.emit(maxf(0.0, pre_collision_vertical_speed))
-		animation_controller.play_landing()
 		_coyote_timer = coyote_time
 	_was_grounded = grounded_now
 
@@ -141,7 +140,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y,
 			grounded_now,
 			false,
-			false,
+			just_landed,
 			Input.is_action_pressed("run")
 		)
 
