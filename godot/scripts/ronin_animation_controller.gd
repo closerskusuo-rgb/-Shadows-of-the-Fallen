@@ -15,6 +15,7 @@ var _combat_frames: SpriteFrames
 var _active_bank: StringName = &""
 var _last_animation: StringName = &""
 var _facing := 1
+var _combo_stage := 0
 var _resting := false
 var _one_shot_lock := false
 var _one_shot_name: StringName = &""
@@ -42,11 +43,11 @@ func _build_locomotion_bank() -> void:
 		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
 		"walk": {"cells": [2, 3], "fps": 7.0, "loop": true},
 		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
-		"jump_takeoff": {"cells": [6], "fps": 12.0, "loop": false},
-		"jump_air": {"cells": [7], "fps": 6.0, "loop": true},
-		"fall": {"cells": [8], "fps": 6.0, "loop": true},
-		"landing": {"cells": [9], "fps": 12.0, "loop": false},
-		"dodge": {"cells": [10], "fps": 12.0, "loop": false},
+		"jump_takeoff": {"cells": [0, 1], "fps": 9.0, "loop": false},
+		"jump_air": {"cells": [1, 0], "fps": 4.0, "loop": true},
+		"fall": {"cells": [0, 1], "fps": 3.0, "loop": true},
+		"landing": {"cells": [9, 10], "fps": 10.0, "loop": false},
+		"dodge": {"cells": [6, 7, 8], "fps": 12.0, "loop": false},
 		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true}
 	}
 	for clip_name in clips:
@@ -68,11 +69,13 @@ func _build_combat_bank() -> void:
 		return
 	_combat_frames = SpriteFrames.new()
 	var clips := {
-		"light_attack": {"cells": [1, 2, 3], "fps": 8.0},
-		"heavy_attack": {"cells": [4, 5], "fps": 5.5},
-		"running_attack": {"cells": [8, 9], "fps": 8.0},
-		"jump_attack": {"cells": [10], "fps": 7.0},
-		"parry": {"cells": [12, 13], "fps": 8.0},
+		"light_attack": {"cells": [0, 1, 2, 3], "fps": 9.0},
+		"light_attack_2": {"cells": [4, 5, 6, 7], "fps": 9.0},
+		"light_attack_3": {"cells": [8, 9, 10, 11], "fps": 9.0},
+		"heavy_attack": {"cells": [4, 5, 6, 7], "fps": 6.0},
+		"running_attack": {"cells": [8, 9, 10, 11], "fps": 9.0},
+		"jump_attack": {"cells": [8, 9, 10, 11], "fps": 8.0},
+		"parry": {"cells": [12, 13, 14, 15], "fps": 10.0},
 		"hit_reaction": {"cells": [15], "fps": 10.0}
 	}
 	for clip_name in clips:
@@ -131,7 +134,7 @@ func play_landing() -> void:
 	_play_one_shot(&"landing")
 
 func play_dodge() -> void:
-	if _last_animation != &"dodge":
+		"dodge": {"cells": [6, 7, 8], "fps": 12.0, "loop": false},
 		_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
