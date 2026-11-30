@@ -1,13 +1,10 @@
 extends Node
 class_name RoninAnimationController
 
-## Locomotion and combat are separate animation banks. Combat clips are never
-## borrowed from locomotion; assign a dedicated SpriteFrames resource when ready.
 signal locomotion_animation_changed(animation_name: StringName)
 
 @export var locomotion_atlas: Texture2D
 @export var combat_atlas: Texture2D
-@export var combat_frames: SpriteFrames
 @onready var sprite: AnimatedSprite2D = get_node_or_null("../BodySprite") as AnimatedSprite2D
 
 var locomotion_frames: SpriteFrames
@@ -20,18 +17,20 @@ var _resting := false
 var _one_shot_lock := false
 var _one_shot_name: StringName = &""
 
-const CELL_SIZE := Vector2i(192, 171)
+const CELL_SIZE := Vector2i(256, 256)
 const ATLAS_COLUMNS := 4
+const COMBAT_CELL_SIZE := Vector2i(64, 57)
 
 func _ready() -> void:
 	if locomotion_atlas == null:
-		locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
-	_build_locomotion_bank()
+		locomotion_atlas = load("res://assets/ronin_locomotion_v2.png") as Texture2D
 	if combat_atlas == null:
 		combat_atlas = load("res://assets/ronin_combat_sheet.png") as Texture2D
+	_build_locomotion_bank()
 	_build_combat_bank()
 	if sprite != null:
 		sprite.sprite_frames = locomotion_frames
+		sprite.scale = Vector2(0.75, 0.75)
 		sprite.animation = &"idle"
 		sprite.animation_finished.connect(_on_animation_finished)
 		sprite.play()
@@ -40,34 +39,35 @@ func _ready() -> void:
 func _build_locomotion_bank() -> void:
 	locomotion_frames = SpriteFrames.new()
 	var clips := {
-		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
-		"walk": {"cells": [2, 3], "fps": 7.0, "loop": true},
-		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
-		"jump_takeoff": {"cells": [0, 1], "fps": 9.0, "loop": false},
-		"jump_air": {"cells": [1, 0], "fps": 4.0, "loop": true},
-		"fall": {"cells": [0, 1], "fps": 3.0, "loop": true},
-		"landing": {"cells": [9, 10], "fps": 10.0, "loop": false},
-		"dodge": {"cells": [6, 7, 8], "fps": 12.0, "loop": false},
-		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true}
+		"idle": {"cells": [0, 1, 2, 3], "fps": 4.0, "loop": true},
+		"walk": {"cells": [4, 5, 6, 7], "fps": 8.0, "loop": true},
+		"run": {"cells": [8, 9, 10, 11], "fps": 10.0, "loop": true},
+		"bonfire_sit_down": {"cells": [16, 17, 18, 19], "fps": 7.0, "loop": false},
+		"bonfire_sit": {"cells": [18, 19, 18, 19], "fps": 2.5, "loop": true},
+		"bonfire_stand_up": {"cells": [20, 21, 22, 23], "fps": 7.0, "loop": false},
+		"jump_takeoff": {"cells": [6, 7], "fps": 9.0, "loop": false},
+		"jump_air": {"cells": [8, 9], "fps": 4.0, "loop": true},
+		"fall": {"cells": [10, 11], "fps": 4.0, "loop": true},
+		"landing": {"cells": [5, 4], "fps": 10.0, "loop": false},
+		"dodge": {"cells": [8, 9, 10, 11], "fps": 13.0, "loop": false}
 	}
 	for clip_name in clips:
 		locomotion_frames.add_animation(clip_name)
 		locomotion_frames.set_animation_speed(clip_name, clips[clip_name].fps)
 		locomotion_frames.set_animation_loop(clip_name, clips[clip_name].loop)
 		for cell_index in clips[clip_name].cells:
-			var atlas_frame := AtlasTexture.new()
-			atlas_frame.atlas = locomotion_atlas
+			var frame := AtlasTexture.new()
+			frame.atlas = locomotion_atlas
 			var cell_number: int = int(cell_index)
 			var col: int = cell_number % ATLAS_COLUMNS
 			var row: int = int(cell_number / ATLAS_COLUMNS)
-			atlas_frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
-			locomotion_frames.add_frame(clip_name, atlas_frame)
+			frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
+			locomotion_frames.add_frame(clip_name, frame)
 
 func _build_combat_bank() -> void:
-	if combat_atlas == null:
-		_combat_frames = null
-		return
 	_combat_frames = SpriteFrames.new()
+	if combat_atlas == null:
+		return
 	var clips := {
 		"light_attack": {"cells": [0, 1, 2, 3], "fps": 9.0},
 		"light_attack_2": {"cells": [4, 5, 6, 7], "fps": 9.0},
@@ -83,13 +83,11 @@ func _build_combat_bank() -> void:
 		_combat_frames.set_animation_speed(clip_name, clips[clip_name].fps)
 		_combat_frames.set_animation_loop(clip_name, false)
 		for cell_index in clips[clip_name].cells:
-			var atlas_frame := AtlasTexture.new()
-			atlas_frame.atlas = combat_atlas
+			var frame := AtlasTexture.new()
+			frame.atlas = combat_atlas
 			var cell_number: int = int(cell_index)
-			var col: int = cell_number % 4
-			var row: int = int(cell_number / 4)
-			atlas_frame.region = Rect2(col * 64, row * 57, 64, 57)
-			_combat_frames.add_frame(clip_name, atlas_frame)
+			frame.region = Rect2((cell_number % 4) * COMBAT_CELL_SIZE.x, int(cell_number / 4) * COMBAT_CELL_SIZE.y, COMBAT_CELL_SIZE.x, COMBAT_CELL_SIZE.y)
+			_combat_frames.add_frame(clip_name, frame)
 
 func is_action_locked() -> bool:
 	return _one_shot_lock
@@ -103,27 +101,26 @@ func set_facing(direction: int) -> void:
 
 func set_resting(value: bool) -> void:
 	_resting = value
-	if _resting:
-		_one_shot_lock = false
-		_play_locomotion(&"bonfire_sit")
+	if value:
+		_combo_stage = 0
+		_play_one_shot(&"bonfire_sit_down")
 	else:
-		_play_locomotion(&"idle")
+		_play_one_shot(&"bonfire_stand_up")
 
 func update_locomotion(axis: float, vertical_speed: float, grounded: bool, dodging: bool, just_landed: bool = false, running: bool = false) -> void:
 	if sprite == null or _resting or _one_shot_lock:
 		return
 	if dodging:
-		play_dodge()
+		_play_locomotion(&"dodge")
 	elif not grounded:
 		if vertical_speed < -35.0:
 			_play_locomotion(&"jump_air")
 		else:
 			_play_locomotion(&"fall")
+	elif just_landed:
+		_play_one_shot(&"landing")
 	elif absf(axis) > 0.1:
-		if running:
-			_play_locomotion(&"run")
-		else:
-			_play_locomotion(&"walk")
+		_play_locomotion(&"run" if running else &"walk")
 	else:
 		_play_locomotion(&"idle")
 
@@ -134,8 +131,7 @@ func play_landing() -> void:
 	_play_one_shot(&"landing")
 
 func play_dodge() -> void:
-		"dodge": {"cells": [6, 7, 8], "fps": 12.0, "loop": false},
-		_play_one_shot(&"dodge")
+	_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
 	if _combat_frames == null or sprite == null:
@@ -162,7 +158,7 @@ func play_combat(animation_name: StringName) -> bool:
 		_combo_stage = 1
 	elif animation_name not in [&"light_attack_2", &"light_attack_3"]:
 		_combo_stage = 0
-	_one_shot_lock = not _combat_frames.get_animation_loop(animation_name)
+	_one_shot_lock = true
 	sprite.play(animation_name)
 	return true
 
@@ -171,14 +167,12 @@ func return_to_locomotion(animation_name: StringName = &"idle") -> void:
 	_play_locomotion(animation_name)
 
 func _play_one_shot(animation_name: StringName) -> void:
-	if sprite == null or locomotion_frames == null:
+	if sprite == null or locomotion_frames == null or not locomotion_frames.has_animation(animation_name):
 		return
-	if _active_bank != &"locomotion":
-		sprite.sprite_frames = locomotion_frames
-		sprite.scale = Vector2(1.1, 1.1)
-		_active_bank = &"locomotion"
-	if _last_animation == animation_name and _one_shot_lock:
-		return
+	_use_locomotion_bank()
+	sprite.stop()
+	sprite.frame = 0
+	sprite.frame_progress = 0.0
 	_last_animation = animation_name
 	_one_shot_name = animation_name
 	_one_shot_lock = true
@@ -187,11 +181,7 @@ func _play_one_shot(animation_name: StringName) -> void:
 func _play_locomotion(animation_name: StringName) -> void:
 	if sprite == null or locomotion_frames == null:
 		return
-	if _active_bank != &"locomotion":
-		sprite.sprite_frames = locomotion_frames
-		sprite.scale = Vector2(1.1, 1.1)
-		_active_bank = &"locomotion"
-		_last_animation = &""
+	_use_locomotion_bank()
 	if _last_animation == animation_name and sprite.is_playing():
 		return
 	_last_animation = animation_name
@@ -200,13 +190,26 @@ func _play_locomotion(animation_name: StringName) -> void:
 	sprite.play(animation_name)
 	locomotion_animation_changed.emit(animation_name)
 
+func _use_locomotion_bank() -> void:
+	if _active_bank != &"locomotion":
+		sprite.stop()
+		sprite.sprite_frames = locomotion_frames
+		sprite.scale = Vector2(0.75, 0.75)
+		_active_bank = &"locomotion"
+		_last_animation = &""
+
 func _on_animation_finished() -> void:
-	if not _one_shot_lock or sprite == null:
+	if not _one_shot_lock or sprite == null or sprite.animation != _one_shot_name:
 		return
-	if sprite.animation != _one_shot_name:
-		return
+	var finished := _one_shot_name
 	_one_shot_lock = false
 	_one_shot_name = &""
 	if _active_bank == &"combat":
 		_combo_stage = 0
+		_play_locomotion(&"idle")
+	elif finished == &"bonfire_sit_down":
+		_play_locomotion(&"bonfire_sit")
+	elif finished == &"bonfire_stand_up":
+		_play_locomotion(&"idle")
+	else:
 		_play_locomotion(&"idle")
