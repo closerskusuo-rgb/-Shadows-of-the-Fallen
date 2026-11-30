@@ -216,7 +216,7 @@ func _use_locomotion_bank() -> void:
 	if _active_bank != &"locomotion":
 		sprite.stop()
 		sprite.sprite_frames = locomotion_frames
-		sprite.scale = Vector2(0.75, 0.75)
+		sprite.scale = _locomotion_scale
 		_active_bank = &"locomotion"
 		_last_animation = &""
 
