@@ -146,7 +146,9 @@ func _physics_process(delta: float) -> void:
 		)
 
 func _try_combat(animation_name: StringName) -> void:
-	if _dodge_timer > 0.0 or _resting or animation_controller.is_action_locked():
+	if _dodge_timer > 0.0 or _resting:
+		return
+	if animation_controller.is_action_locked() and animation_name != &"light_attack":
 		return
 	animation_controller.play_combat(animation_name)
 
