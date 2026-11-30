@@ -5,7 +5,7 @@ Active project: Godot 4.3, 2D side-scroller. The legacy Java/Canvas prototype is
 ## Current motion prototype
 - CharacterBody2D with grounded/air acceleration, friction, jump buffering, coyote time, variable jump height, and faster fall gravity.
 - Directional dodge with a tunable invulnerability window and recovery.
-- Dedicated locomotion animation bank; combat uses a separate SpriteFrames bank and is not populated with reused movement frames.
+- Separate locomotion and combat SpriteFrames banks. Combat animations use their own committed atlas; movement frames are never reused as attacks.
 - Test floor, camera, keyboard/gamepad actions, and Android touch controls.
 
 ## Controls
@@ -13,9 +13,14 @@ Active project: Godot 4.3, 2D side-scroller. The legacy Java/Canvas prototype is
 - Space: jump (tap for a short hop, hold for full height)
 - Shift: dodge
 - Ctrl: run
+- J: light attack (jump attack while airborne, running attack while sprinting)
+- K: heavy attack
+- L: parry
 
 ## Animation clips
-Idle, walk, run, jump takeoff, airborne, fall, landing, dodge, and bonfire sit. The current atlas has a single authored frame for several actions; multi-frame redraws are a separate art pass, not synthesized from copied frames.
+Locomotion: idle, walk, run, jump takeoff, airborne, fall, landing, dodge, and bonfire sit. The current locomotion atlas still has a single authored frame for several actions; multi-frame redraws are a separate art pass.
 
-## Combat animation bank
-Combat input hooks and touch buttons are wired (J light attack, K heavy attack, L parry), but the dedicated combat atlas is still being prepared and is not yet committed. The animation controller refuses to substitute locomotion frames. Hitboxes, damage, stamina costs, and enemy reactions are not implemented yet.
+Combat atlas: dedicated 4×4 pose sheet with light attack, heavy attack, running attack, jump attack, parry, and hit-reaction clips. These clips are wired to the separate combat bank. This is an animation/input prototype only: hitboxes, damage, stamina costs, enemy reactions, and final balance are not implemented yet.
+
+## Test status
+The GitHub Actions Godot validation workflow checks project import/script parsing and a headless scene launch. A successful workflow does not replace hands-on Android touch and visual testing.
