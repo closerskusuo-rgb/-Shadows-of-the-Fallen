@@ -1,8 +1,10 @@
 extends Node
 class_name RoninAnimationController
 
-## Locomotion and combat are intentionally separate animation banks.
-## Combat SpriteFrames can be assigned later without changing the movement controller.
+## Locomotion and combat are separate animation banks. Combat clips are never
+## borrowed from locomotion; assign a dedicated SpriteFrames resource when ready.
+signal locomotion_animation_changed(animation_name: StringName)
+
 @export var locomotion_atlas: Texture2D
 @export var combat_frames: SpriteFrames
 @onready var sprite: AnimatedSprite2D = get_node_or_null("../BodySprite") as AnimatedSprite2D
@@ -12,6 +14,8 @@ var _active_bank: StringName = &""
 var _last_animation: StringName = &""
 var _facing := 1
 var _resting := false
+var _one_shot_lock := false
+var _one_shot_name: StringName = &""
 
 const CELL_SIZE := Vector2i(192, 171)
 const ATLAS_COLUMNS := 4
@@ -23,6 +27,7 @@ func _ready() -> void:
 	if sprite != null:
 		sprite.sprite_frames = locomotion_frames
 		sprite.animation = &"idle"
+		sprite.animation_finished.connect(_on_animation_finished)
 		sprite.play()
 		_active_bank = &"locomotion"
 
@@ -32,11 +37,11 @@ func _build_locomotion_bank() -> void:
 		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
 		"walk": {"cells": [2, 3], "fps": 7.0, "loop": true},
 		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
-		"jump_takeoff": {"cells": [6, 6], "fps": 9.0, "loop": false},
+		"jump_takeoff": {"cells": [6], "fps": 12.0, "loop": false},
 		"jump_air": {"cells": [7], "fps": 6.0, "loop": true},
 		"fall": {"cells": [8], "fps": 6.0, "loop": true},
-		"landing": {"cells": [9, 9], "fps": 12.0, "loop": false},
-		"dodge": {"cells": [10, 10, 10], "fps": 12.0, "loop": false},
+		"landing": {"cells": [9], "fps": 12.0, "loop": false},
+		"dodge": {"cells": [10], "fps": 12.0, "loop": false},
 		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true}
 	}
 	for clip_name in clips:
@@ -62,20 +67,21 @@ func set_facing(direction: int) -> void:
 func set_resting(value: bool) -> void:
 	_resting = value
 	if _resting:
+		_one_shot_lock = false
 		_play_locomotion(&"bonfire_sit")
+	else:
+		_play_locomotion(&"idle")
 
 func update_locomotion(axis: float, vertical_speed: float, grounded: bool, dodging: bool, just_landed: bool = false, running: bool = false) -> void:
-	if sprite == null or _resting:
+	if sprite == null or _resting or _one_shot_lock:
 		return
 	if dodging:
-		_play_locomotion(&"dodge")
+		play_dodge()
 	elif not grounded:
 		if vertical_speed < -35.0:
 			_play_locomotion(&"jump_air")
 		else:
 			_play_locomotion(&"fall")
-	elif just_landed:
-		_play_locomotion(&"landing")
 	elif absf(axis) > 0.1:
 		if running:
 			_play_locomotion(&"run")
@@ -85,21 +91,42 @@ func update_locomotion(axis: float, vertical_speed: float, grounded: bool, dodgi
 		_play_locomotion(&"idle")
 
 func play_jump_takeoff() -> void:
-	_play_locomotion(&"jump_takeoff")
+	_play_one_shot(&"jump_takeoff")
+
+func play_landing() -> void:
+	_play_one_shot(&"landing")
+
+func play_dodge() -> void:
+	if _last_animation != &"dodge" or not _one_shot_lock:
+		_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
-	if combat_frames == null or not combat_frames.has_animation(animation_name):
-		return false
-	if sprite == null:
+	if combat_frames == null or not combat_frames.has_animation(animation_name) or sprite == null:
 		return false
 	sprite.sprite_frames = combat_frames
 	_active_bank = &"combat"
 	_last_animation = animation_name
+	_one_shot_name = animation_name
+	_one_shot_lock = not combat_frames.get_animation_loop(animation_name)
 	sprite.play(animation_name)
 	return true
 
 func return_to_locomotion(animation_name: StringName = &"idle") -> void:
+	_one_shot_lock = false
 	_play_locomotion(animation_name)
+
+func _play_one_shot(animation_name: StringName) -> void:
+	if sprite == null or locomotion_frames == null:
+		return
+	if _active_bank != &"locomotion":
+		sprite.sprite_frames = locomotion_frames
+		_active_bank = &"locomotion"
+	if _last_animation == animation_name and _one_shot_lock:
+		return
+	_last_animation = animation_name
+	_one_shot_name = animation_name
+	_one_shot_lock = true
+	sprite.play(animation_name)
 
 func _play_locomotion(animation_name: StringName) -> void:
 	if sprite == null or locomotion_frames == null:
@@ -111,4 +138,17 @@ func _play_locomotion(animation_name: StringName) -> void:
 	if _last_animation == animation_name and sprite.is_playing():
 		return
 	_last_animation = animation_name
+	_one_shot_lock = false
+	_one_shot_name = &""
 	sprite.play(animation_name)
+	locomotion_animation_changed.emit(animation_name)
+
+func _on_animation_finished() -> void:
+	if not _one_shot_lock or sprite == null:
+		return
+	if sprite.animation != _one_shot_name:
+		return
+	_one_shot_lock = false
+	_one_shot_name = &""
+	if _active_bank == &"combat":
+		_play_locomotion(&"idle")
