@@ -12,6 +12,7 @@ signal landed(impact_speed: float)
 @export var ground_friction := 1900.0
 @export var air_acceleration := 780.0
 @export var air_friction := 260.0
+@export_range(0.0, 1.0) var attack_move_multiplier := 0.28
 @export var jump_velocity := -390.0
 @export var gravity := 1120.0
 @export var fall_gravity_multiplier := 1.18
@@ -36,7 +37,7 @@ var _dodge_total := 0.0
 var _dodge_recovery_timer := 0.0
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
-var _was_grounded := true
+var _was_grounded := false
 var _resting := false
 
 func _physics_process(delta: float) -> void:
@@ -56,6 +57,10 @@ func _physics_process(delta: float) -> void:
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
 	var axis := Input.get_axis("move_left", "move_right")
+	if absf(axis) > 0.08 and _dodge_timer <= 0.0:
+		facing = 1 if axis > 0.0 else -1
+		animation_controller.set_facing(facing)
+
 	if Input.is_action_just_pressed("parry"):
 		_try_combat(&"parry")
 	elif Input.is_action_just_pressed("heavy_attack"):
@@ -67,10 +72,6 @@ func _physics_process(delta: float) -> void:
 			_try_combat(&"running_attack")
 		else:
 			_try_combat(&"light_attack")
-	if absf(axis) > 0.08 and _dodge_timer <= 0.0:
-		facing = 1 if axis > 0.0 else -1
-		animation_controller.set_facing(facing)
-
 	if Input.is_action_just_pressed("dodge") and grounded_before and _dodge_timer <= 0.0 and _dodge_recovery_timer <= 0.0:
 		# Snapshot directional input on the same frame as dodge. This matters
 		# on touch screens where two fingers can press together.
@@ -107,7 +108,8 @@ func _physics_process(delta: float) -> void:
 		invulnerable = false
 		_dodge_recovery_timer = maxf(0.0, _dodge_recovery_timer - delta)
 		var running := Input.is_action_pressed("run")
-		var target_speed := axis * (run_speed if running else walk_speed)
+		var movement_scale := attack_move_multiplier if animation_controller.is_action_locked() else 1.0
+		var target_speed := axis * (run_speed if running else walk_speed) * movement_scale
 		if grounded_before:
 			var rate := ground_acceleration if absf(axis) > 0.08 else ground_friction
 			velocity.x = move_toward(velocity.x, target_speed, rate * delta)
