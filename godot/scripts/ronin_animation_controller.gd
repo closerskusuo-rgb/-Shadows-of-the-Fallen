@@ -191,6 +191,8 @@ func return_to_locomotion(animation_name: StringName = &"idle") -> void:
 func _play_one_shot(animation_name: StringName) -> void:
 	if sprite == null or locomotion_frames == null or not locomotion_frames.has_animation(animation_name):
 		return
+	if _last_animation == animation_name and _one_shot_lock and sprite.is_playing():
+		return
 	_use_locomotion_bank()
 	sprite.stop()
 	sprite.frame = 0
