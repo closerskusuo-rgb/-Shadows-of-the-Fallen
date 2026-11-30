@@ -169,6 +169,7 @@ func _play_locomotion(animation_name: StringName) -> void:
 		return
 	if _active_bank != &"locomotion":
 		sprite.sprite_frames = locomotion_frames
+		sprite.scale = Vector2(1.1, 1.1)
 		_active_bank = &"locomotion"
 		_last_animation = &""
 	if _last_animation == animation_name and sprite.is_playing():
