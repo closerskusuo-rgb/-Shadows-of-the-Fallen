@@ -68,11 +68,11 @@ func _build_combat_bank() -> void:
 		return
 	_combat_frames = SpriteFrames.new()
 	var clips := {
-		"light_attack": {"cells": [1, 2, 3], "fps": 14.0},
-		"heavy_attack": {"cells": [4, 5], "fps": 8.0},
-		"running_attack": {"cells": [8, 9], "fps": 14.0},
-		"jump_attack": {"cells": [10], "fps": 10.0},
-		"parry": {"cells": [12, 13], "fps": 16.0},
+		"light_attack": {"cells": [1, 2, 3], "fps": 8.0},
+		"heavy_attack": {"cells": [4, 5], "fps": 5.5},
+		"running_attack": {"cells": [8, 9], "fps": 8.0},
+		"jump_attack": {"cells": [10], "fps": 7.0},
+		"parry": {"cells": [12, 13], "fps": 8.0},
 		"hit_reaction": {"cells": [15], "fps": 10.0}
 	}
 	for clip_name in clips:
@@ -137,8 +137,11 @@ func play_dodge() -> void:
 func play_combat(animation_name: StringName) -> bool:
 	if _combat_frames == null or not _combat_frames.has_animation(animation_name) or sprite == null:
 		return false
+	sprite.stop()
 	sprite.sprite_frames = _combat_frames
 	sprite.scale = Vector2(3.3, 3.3)
+	sprite.frame = 0
+	sprite.frame_progress = 0.0
 	_active_bank = &"combat"
 	_last_animation = animation_name
 	_one_shot_name = animation_name
