@@ -63,6 +63,9 @@ func _build_locomotion_bank() -> void:
 			locomotion_frames.add_frame(clip_name, atlas_frame)
 
 func _build_combat_bank() -> void:
+	if combat_atlas == null:
+		_combat_frames = null
+		return
 	_combat_frames = SpriteFrames.new()
 	var clips := {
 		"light_attack": {"cells": [1, 2, 3], "fps": 14.0},
