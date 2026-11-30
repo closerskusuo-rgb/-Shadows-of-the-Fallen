@@ -22,7 +22,8 @@ const CONTROL_LAYOUT := {
 	"light_attack": {"label": "ATTACK", "center": Vector2(0.93, 0.61), "size": Vector2(92, 72), "font": 15},
 	"jump": {"label": "JUMP", "center": Vector2(0.92, 0.78), "size": Vector2(100, 72), "font": 15},
 	"dodge": {"label": "DODGE", "center": Vector2(0.80, 0.89), "size": Vector2(95, 60), "font": 15},
-	"run": {"label": "RUN", "center": Vector2(0.90, 0.89), "size": Vector2(95, 60), "font": 15}
+	"run": {"label": "RUN", "center": Vector2(0.90, 0.89), "size": Vector2(95, 60), "font": 15},
+	"interact": {"label": "REST", "center": Vector2(0.52, 0.90), "size": Vector2(92, 58), "font": 15}
 }
 
 func _ready() -> void:
