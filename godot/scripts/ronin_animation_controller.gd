@@ -17,20 +17,26 @@ var _resting := false
 var _one_shot_lock := false
 var _one_shot_name: StringName = &""
 
-const CELL_SIZE := Vector2i(256, 256)
+var _cell_size := Vector2i(192, 171)
+var _locomotion_scale := Vector2(1.1, 1.1)
 const ATLAS_COLUMNS := 4
 const COMBAT_CELL_SIZE := Vector2i(64, 57)
 
 func _ready() -> void:
 	if locomotion_atlas == null:
 		locomotion_atlas = load("res://assets/ronin_locomotion_v2.png") as Texture2D
+	if locomotion_atlas == null:
+		locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
+	if locomotion_atlas != null and locomotion_atlas.get_size() == Vector2(1024, 1536):
+		_cell_size = Vector2i(256, 256)
+		_locomotion_scale = Vector2(0.75, 0.75)
 	if combat_atlas == null:
 		combat_atlas = load("res://assets/ronin_combat_sheet.png") as Texture2D
 	_build_locomotion_bank()
 	_build_combat_bank()
 	if sprite != null:
 		sprite.sprite_frames = locomotion_frames
-		sprite.scale = Vector2(0.75, 0.75)
+		sprite.scale = _locomotion_scale
 		sprite.animation = &"idle"
 		sprite.animation_finished.connect(_on_animation_finished)
 		sprite.play()
@@ -38,7 +44,9 @@ func _ready() -> void:
 
 func _build_locomotion_bank() -> void:
 	locomotion_frames = SpriteFrames.new()
-	var clips := {
+	var clips := {}
+	if _cell_size == Vector2i(256, 256):
+		clips = {
 		"idle": {"cells": [0, 1, 2, 3], "fps": 4.0, "loop": true},
 		"walk": {"cells": [4, 5, 6, 7], "fps": 8.0, "loop": true},
 		"run": {"cells": [8, 9, 10, 11], "fps": 10.0, "loop": true},
@@ -50,7 +58,21 @@ func _build_locomotion_bank() -> void:
 		"fall": {"cells": [10, 11], "fps": 4.0, "loop": true},
 		"landing": {"cells": [5, 4], "fps": 10.0, "loop": false},
 		"dodge": {"cells": [8, 9, 10, 11], "fps": 13.0, "loop": false}
-	}
+		}
+	else:
+		clips = {
+		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
+		"walk": {"cells": [2, 3], "fps": 8.0, "loop": true},
+		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
+		"bonfire_sit_down": {"cells": [0, 1, 11], "fps": 5.0, "loop": false},
+		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true},
+		"bonfire_stand_up": {"cells": [11, 1, 0], "fps": 5.0, "loop": false},
+		"jump_takeoff": {"cells": [6, 7], "fps": 9.0, "loop": false},
+		"jump_air": {"cells": [7], "fps": 4.0, "loop": true},
+		"fall": {"cells": [8], "fps": 4.0, "loop": true},
+		"landing": {"cells": [9, 10], "fps": 10.0, "loop": false},
+		"dodge": {"cells": [6, 7, 8], "fps": 13.0, "loop": false}
+		}
 	for clip_name in clips:
 		locomotion_frames.add_animation(clip_name)
 		locomotion_frames.set_animation_speed(clip_name, clips[clip_name].fps)
@@ -61,7 +83,7 @@ func _build_locomotion_bank() -> void:
 			var cell_number: int = int(cell_index)
 			var col: int = cell_number % ATLAS_COLUMNS
 			var row: int = int(cell_number / ATLAS_COLUMNS)
-			frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
+			frame.region = Rect2(col * _cell_size.x, row * _cell_size.y, _cell_size.x, _cell_size.y)
 			locomotion_frames.add_frame(clip_name, frame)
 
 func _build_combat_bank() -> void:
