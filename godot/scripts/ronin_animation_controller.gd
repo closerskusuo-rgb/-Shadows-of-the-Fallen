@@ -6,10 +6,12 @@ class_name RoninAnimationController
 signal locomotion_animation_changed(animation_name: StringName)
 
 @export var locomotion_atlas: Texture2D
+@export var combat_atlas: Texture2D
 @export var combat_frames: SpriteFrames
 @onready var sprite: AnimatedSprite2D = get_node_or_null("../BodySprite") as AnimatedSprite2D
 
 var locomotion_frames: SpriteFrames
+var _combat_frames: SpriteFrames
 var _active_bank: StringName = &""
 var _last_animation: StringName = &""
 var _facing := 1
@@ -24,6 +26,9 @@ func _ready() -> void:
 	if locomotion_atlas == null:
 		locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
 	_build_locomotion_bank()
+	if combat_atlas == null:
+		combat_atlas = load("res://assets/ronin_combat_sheet.png") as Texture2D
+	_build_combat_bank()
 	if sprite != null:
 		sprite.sprite_frames = locomotion_frames
 		sprite.animation = &"idle"
@@ -56,6 +61,32 @@ func _build_locomotion_bank() -> void:
 			var row: int = int(cell_number / ATLAS_COLUMNS)
 			atlas_frame.region = Rect2(col * CELL_SIZE.x, row * CELL_SIZE.y, CELL_SIZE.x, CELL_SIZE.y)
 			locomotion_frames.add_frame(clip_name, atlas_frame)
+
+func _build_combat_bank() -> void:
+	_combat_frames = SpriteFrames.new()
+	var clips := {
+		"light_attack": {"cells": [1, 2, 3], "fps": 14.0},
+		"heavy_attack": {"cells": [4, 5], "fps": 8.0},
+		"running_attack": {"cells": [8, 9], "fps": 14.0},
+		"jump_attack": {"cells": [10], "fps": 10.0},
+		"parry": {"cells": [12, 13], "fps": 16.0},
+		"hit_reaction": {"cells": [15], "fps": 10.0}
+	}
+	for clip_name in clips:
+		_combat_frames.add_animation(clip_name)
+		_combat_frames.set_animation_speed(clip_name, clips[clip_name].fps)
+		_combat_frames.set_animation_loop(clip_name, false)
+		for cell_index in clips[clip_name].cells:
+			var atlas_frame := AtlasTexture.new()
+			atlas_frame.atlas = combat_atlas
+			var cell_number: int = int(cell_index)
+			var col: int = cell_number % 4
+			var row: int = int(cell_number / 4)
+			atlas_frame.region = Rect2(col * 64, row * 57, 64, 57)
+			_combat_frames.add_frame(clip_name, atlas_frame)
+
+func is_action_locked() -> bool:
+	return _one_shot_lock
 
 func set_facing(direction: int) -> void:
 	if direction == 0:
@@ -101,9 +132,10 @@ func play_dodge() -> void:
 		_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
-	if combat_frames == null or not combat_frames.has_animation(animation_name) or sprite == null:
+	if _combat_frames == null or not _combat_frames.has_animation(animation_name) or sprite == null:
 		return false
-	sprite.sprite_frames = combat_frames
+	sprite.sprite_frames = _combat_frames
+	sprite.scale = Vector2(3.3, 3.3)
 	_active_bank = &"combat"
 	_last_animation = animation_name
 	_one_shot_name = animation_name
@@ -120,6 +152,7 @@ func _play_one_shot(animation_name: StringName) -> void:
 		return
 	if _active_bank != &"locomotion":
 		sprite.sprite_frames = locomotion_frames
+		sprite.scale = Vector2(1.1, 1.1)
 		_active_bank = &"locomotion"
 	if _last_animation == animation_name and _one_shot_lock:
 		return

@@ -55,6 +55,17 @@ func _physics_process(delta: float) -> void:
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 
 	var axis := Input.get_axis("move_left", "move_right")
+	if Input.is_action_just_pressed("parry"):
+		_try_combat(&"parry")
+	elif Input.is_action_just_pressed("heavy_attack"):
+		_try_combat(&"heavy_attack")
+	elif Input.is_action_just_pressed("light_attack"):
+		if not grounded_before:
+			_try_combat(&"jump_attack")
+		elif absf(velocity.x) > run_speed * 0.62:
+			_try_combat(&"running_attack")
+		else:
+			_try_combat(&"light_attack")
 	if absf(axis) > 0.08 and _dodge_timer <= 0.0:
 		facing = 1 if axis > 0.0 else -1
 		animation_controller.set_facing(facing)
@@ -123,6 +134,11 @@ func _physics_process(delta: float) -> void:
 			false,
 			Input.is_action_pressed("run")
 		)
+
+func _try_combat(animation_name: StringName) -> void:
+	if _dodge_timer > 0.0 or _resting or animation_controller.is_action_locked():
+		return
+	animation_controller.play_combat(animation_name)
 
 func _start_dodge() -> void:
 	_dodge_total = dodge_duration
