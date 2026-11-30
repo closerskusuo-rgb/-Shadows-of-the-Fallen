@@ -163,10 +163,18 @@ func _start_dodge(direction: int) -> void:
 	animation_controller.play_dodge()
 	dodge_started.emit()
 
+func is_resting() -> bool:
+	return _resting
+
 func set_resting(value: bool) -> void:
+	if _resting == value:
+		return
 	_resting = value
 	invulnerable = false
 	if value:
 		_dodge_timer = 0.0
+		_dodge_recovery_timer = 0.0
 		velocity = Vector2.ZERO
-	animation_controller.set_resting(value)
+	animation_controller.set_resting(true)
+	else:
+		animation_controller.set_resting(false)
