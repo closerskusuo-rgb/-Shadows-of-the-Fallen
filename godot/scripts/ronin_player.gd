@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("light_attack"):
 		if not grounded_before:
 			_try_combat(&"jump_attack")
-		elif absf(velocity.x) > run_speed * 0.62:
+		elif Input.is_action_pressed("run") and absf(velocity.x) > walk_speed * 0.6:
 			_try_combat(&"running_attack")
 		else:
 			_try_combat(&"light_attack")
