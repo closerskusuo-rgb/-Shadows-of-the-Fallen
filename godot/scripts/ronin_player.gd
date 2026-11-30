@@ -37,7 +37,6 @@ var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _was_grounded := true
 var _resting := false
-var _jump_was_released := true
 
 func _physics_process(delta: float) -> void:
 	if _resting:
@@ -69,11 +68,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
-		_jump_was_released = false
 		animation_controller.play_jump_takeoff()
 
 	if Input.is_action_just_released("jump"):
-		_jump_was_released = true
 		if velocity.y < 0.0:
 			velocity.y *= jump_cut_multiplier
 
@@ -104,12 +101,13 @@ func _physics_process(delta: float) -> void:
 			var gravity_scale := fall_gravity_multiplier if velocity.y > 0.0 else 1.0
 			velocity.y += gravity * gravity_scale * delta
 
+	var pre_collision_vertical_speed := velocity.y
 	move_and_slide()
 
 	var grounded_now := is_on_floor()
 	var just_landed := grounded_now and not _was_grounded
 	if just_landed:
-		landed.emit(maxf(0.0, velocity.y))
+		landed.emit(maxf(0.0, pre_collision_vertical_speed))
 		animation_controller.play_landing()
 		_coyote_timer = coyote_time
 	_was_grounded = grounded_now
