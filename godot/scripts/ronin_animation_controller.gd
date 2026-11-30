@@ -142,7 +142,7 @@ func play_combat(animation_name: StringName) -> bool:
 	_active_bank = &"combat"
 	_last_animation = animation_name
 	_one_shot_name = animation_name
-	_one_shot_lock = not combat_frames.get_animation_loop(animation_name)
+	_one_shot_lock = not _combat_frames.get_animation_loop(animation_name)
 	sprite.play(animation_name)
 	return true
 
