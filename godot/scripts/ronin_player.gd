@@ -31,6 +31,7 @@ signal landed(impact_speed: float)
 var facing := 1
 var invulnerable := false
 var _dodge_timer := 0.0
+var _dodge_direction := 1
 var _dodge_total := 0.0
 var _dodge_recovery_timer := 0.0
 var _coyote_timer := 0.0
@@ -71,9 +72,16 @@ func _physics_process(delta: float) -> void:
 		animation_controller.set_facing(facing)
 
 	if Input.is_action_just_pressed("dodge") and grounded_before and _dodge_timer <= 0.0 and _dodge_recovery_timer <= 0.0:
-		if absf(axis) > 0.08:
-			facing = 1 if axis > 0.0 else -1
-		_start_dodge()
+		# Snapshot directional input on the same frame as dodge. This matters
+		# on touch screens where two fingers can press together.
+		if axis > 0.08:
+			_dodge_direction = 1
+		elif axis < -0.08:
+			_dodge_direction = -1
+		else:
+			_dodge_direction = facing
+		facing = _dodge_direction
+		_start_dodge(_dodge_direction)
 
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and _dodge_timer <= 0.0:
 		velocity.y = jump_velocity
@@ -89,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_timer = maxf(0.0, _dodge_timer - delta)
 		var progress := 1.0 - (_dodge_timer / maxf(_dodge_total, 0.001))
 		invulnerable = progress >= dodge_invulnerability_start and progress <= dodge_invulnerability_end
-		velocity.x = facing * dodge_speed
+		velocity.x = _dodge_direction * dodge_speed
 		velocity.y = 0.0
 		if _dodge_timer <= 0.0:
 			invulnerable = false
@@ -140,12 +148,14 @@ func _try_combat(animation_name: StringName) -> void:
 		return
 	animation_controller.play_combat(animation_name)
 
-func _start_dodge() -> void:
+func _start_dodge(direction: int) -> void:
+	_dodge_direction = 1 if direction >= 0 else -1
+	facing = _dodge_direction
 	_dodge_total = dodge_duration
 	_dodge_timer = dodge_duration
-	velocity.x = facing * dodge_speed
+	velocity.x = _dodge_direction * dodge_speed
 	invulnerable = false
-	animation_controller.set_facing(facing)
+	animation_controller.set_facing(_dodge_direction)
 	animation_controller.play_dodge()
 	dodge_started.emit()
 
