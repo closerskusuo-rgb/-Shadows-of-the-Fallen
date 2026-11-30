@@ -17,19 +17,28 @@ var _resting := false
 var _one_shot_lock := false
 var _one_shot_name: StringName = &""
 
-var _cell_size := Vector2i(192, 171)
-var _locomotion_scale := Vector2(1.1, 1.1)
+var _cell_size := Vector2i(64, 64)
+var _locomotion_scale := Vector2(3.0, 3.0)
+var _legacy_locomotion_atlas: Texture2D
+var _legacy_cell_size := Vector2i(192, 171)
+var _legacy_scale := Vector2(1.1, 1.1)
 const ATLAS_COLUMNS := 4
 const COMBAT_CELL_SIZE := Vector2i(64, 57)
 
 func _ready() -> void:
 	if locomotion_atlas == null:
+		locomotion_atlas = load("res://assets/ronin_locomotion_v2_64px.png") as Texture2D
+	if locomotion_atlas == null:
 		locomotion_atlas = load("res://assets/ronin_locomotion_v2.png") as Texture2D
 	if locomotion_atlas == null:
 		locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
+	_legacy_locomotion_atlas = load("res://assets/ronin_locomotion_sheet.png") as Texture2D
 	if locomotion_atlas != null and locomotion_atlas.get_size() == Vector2(1024, 1536):
 		_cell_size = Vector2i(256, 256)
 		_locomotion_scale = Vector2(0.75, 0.75)
+	elif locomotion_atlas != null and locomotion_atlas.get_size() == Vector2(768, 513):
+		_cell_size = Vector2i(192, 171)
+		_locomotion_scale = Vector2(1.1, 1.1)
 	if combat_atlas == null:
 		combat_atlas = load("res://assets/ronin_combat_sheet.png") as Texture2D
 	_build_locomotion_bank()
@@ -44,35 +53,14 @@ func _ready() -> void:
 
 func _build_locomotion_bank() -> void:
 	locomotion_frames = SpriteFrames.new()
-	var clips := {}
-	if _cell_size == Vector2i(256, 256):
-		clips = {
+	var clips := {
 		"idle": {"cells": [0, 1, 2, 3], "fps": 4.0, "loop": true},
 		"walk": {"cells": [4, 5, 6, 7], "fps": 8.0, "loop": true},
-		"run": {"cells": [8, 9, 10, 11], "fps": 10.0, "loop": true},
+		"run": {"cells": [8, 9, 10, 11], "fps": 11.0, "loop": true},
 		"bonfire_sit_down": {"cells": [16, 17, 18, 19], "fps": 7.0, "loop": false},
-		"bonfire_sit": {"cells": [18, 19, 18, 19], "fps": 2.5, "loop": true},
-		"bonfire_stand_up": {"cells": [20, 21, 22, 23], "fps": 7.0, "loop": false},
-		"jump_takeoff": {"cells": [6, 7], "fps": 9.0, "loop": false},
-		"jump_air": {"cells": [8, 9], "fps": 4.0, "loop": true},
-		"fall": {"cells": [10, 11], "fps": 4.0, "loop": true},
-		"landing": {"cells": [5, 4], "fps": 10.0, "loop": false},
-		"dodge": {"cells": [8, 9, 10, 11], "fps": 13.0, "loop": false}
-		}
-	else:
-		clips = {
-		"idle": {"cells": [0, 1], "fps": 3.0, "loop": true},
-		"walk": {"cells": [2, 3], "fps": 8.0, "loop": true},
-		"run": {"cells": [4, 5], "fps": 10.0, "loop": true},
-		"bonfire_sit_down": {"cells": [0, 1, 11], "fps": 5.0, "loop": false},
-		"bonfire_sit": {"cells": [11], "fps": 1.0, "loop": true},
-		"bonfire_stand_up": {"cells": [11, 1, 0], "fps": 5.0, "loop": false},
-		"jump_takeoff": {"cells": [6, 7], "fps": 9.0, "loop": false},
-		"jump_air": {"cells": [7], "fps": 4.0, "loop": true},
-		"fall": {"cells": [8], "fps": 4.0, "loop": true},
-		"landing": {"cells": [9, 10], "fps": 10.0, "loop": false},
-		"dodge": {"cells": [6, 7, 8], "fps": 13.0, "loop": false}
-		}
+		"bonfire_sit": {"cells": [12, 13, 14, 15], "fps": 2.5, "loop": true},
+		"bonfire_stand_up": {"cells": [20, 21, 22, 23], "fps": 7.0, "loop": false}
+	}
 	for clip_name in clips:
 		locomotion_frames.add_animation(clip_name)
 		locomotion_frames.set_animation_speed(clip_name, clips[clip_name].fps)
@@ -81,10 +69,32 @@ func _build_locomotion_bank() -> void:
 			var frame := AtlasTexture.new()
 			frame.atlas = locomotion_atlas
 			var cell_number: int = int(cell_index)
-			var col: int = cell_number % ATLAS_COLUMNS
-			var row: int = int(cell_number / ATLAS_COLUMNS)
+			var col: int = cell_number % 4
+			var row: int = int(cell_number / 4)
 			frame.region = Rect2(col * _cell_size.x, row * _cell_size.y, _cell_size.x, _cell_size.y)
 			locomotion_frames.add_frame(clip_name, frame)
+
+	# Keep the existing jump and dodge animations on their original atlas.
+	if _legacy_locomotion_atlas != null:
+		var legacy_clips := {
+			"jump_takeoff": {"cells": [4, 5], "fps": 9.0, "loop": false},
+			"jump_air": {"cells": [6, 7], "fps": 4.0, "loop": true},
+			"fall": {"cells": [8, 9], "fps": 4.0, "loop": true},
+			"landing": {"cells": [5, 4], "fps": 10.0, "loop": false},
+			"dodge": {"cells": [8, 9, 10, 11], "fps": 13.0, "loop": false}
+		}
+		for clip_name in legacy_clips:
+			locomotion_frames.add_animation(clip_name)
+			locomotion_frames.set_animation_speed(clip_name, legacy_clips[clip_name].fps)
+			locomotion_frames.set_animation_loop(clip_name, legacy_clips[clip_name].loop)
+			for cell_index in legacy_clips[clip_name].cells:
+				var frame := AtlasTexture.new()
+				frame.atlas = _legacy_locomotion_atlas
+				var cell_number: int = int(cell_index)
+				var col: int = cell_number % 4
+				var row: int = int(cell_number / 4)
+				frame.region = Rect2(col * _legacy_cell_size.x, row * _legacy_cell_size.y, _legacy_cell_size.x, _legacy_cell_size.y)
+				locomotion_frames.add_frame(clip_name, frame)
 
 func _build_combat_bank() -> void:
 	_combat_frames = SpriteFrames.new()
@@ -194,6 +204,7 @@ func _play_one_shot(animation_name: StringName) -> void:
 	if _last_animation == animation_name and _one_shot_lock and sprite.is_playing():
 		return
 	_use_locomotion_bank()
+	sprite.scale = _legacy_scale if animation_name in [&"jump_takeoff", &"jump_air", &"fall", &"landing", &"dodge"] else _locomotion_scale
 	sprite.stop()
 	sprite.frame = 0
 	sprite.frame_progress = 0.0
@@ -206,6 +217,7 @@ func _play_locomotion(animation_name: StringName) -> void:
 	if sprite == null or locomotion_frames == null:
 		return
 	_use_locomotion_bank()
+	sprite.scale = _legacy_scale if animation_name in [&"jump_takeoff", &"jump_air", &"fall", &"landing", &"dodge"] else _locomotion_scale
 	if _last_animation == animation_name and sprite.is_playing():
 		return
 	_last_animation = animation_name
