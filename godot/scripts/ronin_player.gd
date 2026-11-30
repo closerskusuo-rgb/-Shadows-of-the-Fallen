@@ -174,6 +174,6 @@ func set_resting(value: bool) -> void:
 		_dodge_timer = 0.0
 		_dodge_recovery_timer = 0.0
 		velocity = Vector2.ZERO
-	animation_controller.set_resting(true)
+		animation_controller.set_resting(true)
 	else:
 		animation_controller.set_resting(false)
