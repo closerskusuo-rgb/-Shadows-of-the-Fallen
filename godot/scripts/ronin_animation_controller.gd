@@ -138,7 +138,17 @@ func play_dodge() -> void:
 		_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
-	if _combat_frames == null or not _combat_frames.has_animation(animation_name) or sprite == null:
+	if _combat_frames == null or sprite == null:
+		return false
+	if animation_name == &"light_attack" and _one_shot_lock and _active_bank == &"combat":
+		if _combo_stage >= 1 and _combo_stage < 3 and _one_shot_name in [&"light_attack", &"light_attack_2", &"light_attack_3"] and sprite.frame >= 1:
+			_combo_stage += 1
+			animation_name = [&"light_attack", &"light_attack_2", &"light_attack_3"][_combo_stage - 1]
+		else:
+			return false
+	elif _one_shot_lock:
+		return false
+	if not _combat_frames.has_animation(animation_name):
 		return false
 	sprite.stop()
 	sprite.sprite_frames = _combat_frames
@@ -148,6 +158,10 @@ func play_combat(animation_name: StringName) -> bool:
 	_active_bank = &"combat"
 	_last_animation = animation_name
 	_one_shot_name = animation_name
+	if animation_name == &"light_attack":
+		_combo_stage = 1
+	elif animation_name not in [&"light_attack_2", &"light_attack_3"]:
+		_combo_stage = 0
 	_one_shot_lock = not _combat_frames.get_animation_loop(animation_name)
 	sprite.play(animation_name)
 	return true
@@ -194,4 +208,5 @@ func _on_animation_finished() -> void:
 	_one_shot_lock = false
 	_one_shot_name = &""
 	if _active_bank == &"combat":
+		_combo_stage = 0
 		_play_locomotion(&"idle")
