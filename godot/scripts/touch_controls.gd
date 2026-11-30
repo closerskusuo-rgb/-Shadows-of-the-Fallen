@@ -11,6 +11,7 @@ const BUTTON_STYLE := {
 # and RUN while tapping DODGE without one button stealing the other touch.
 var _buttons: Dictionary = {}
 var _touch_actions: Dictionary = {}
+var _action_holders: Dictionary = {}
 var _mouse_action: StringName = &""
 
 const CONTROL_LAYOUT := {
@@ -66,34 +67,54 @@ func _action_at(position: Vector2) -> StringName:
 			return StringName(action_name)
 	return &""
 
+func _hold_action(action: StringName) -> void:
+	var holders: int = int(_action_holders.get(action, 0))
+	_action_holders[action] = holders + 1
+	if holders == 0:
+		Input.action_press(action)
+	var button: Button = _buttons.get(String(action))
+	if button != null:
+		button.modulate = Color(1.25, 1.12, 1.05, 1.0)
+
+func _release_action(action: StringName) -> void:
+	var holders: int = int(_action_holders.get(action, 0))
+	if holders <= 1:
+		_action_holders.erase(action)
+		Input.action_release(action)
+		var button: Button = _buttons.get(String(action))
+		if button != null:
+			button.modulate = Color.WHITE
+	else:
+		_action_holders[action] = holders - 1
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			var action := _action_at(event.position)
 			if action != &"":
 				_touch_actions[event.index] = action
-				Input.action_press(action)
+				_hold_action(action)
 				get_viewport().set_input_as_handled()
 		elif _touch_actions.has(event.index):
 			var action: StringName = _touch_actions[event.index]
-			Input.action_release(action)
+			_release_action(action)
 			_touch_actions.erase(event.index)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_mouse_action = _action_at(event.position)
 			if _mouse_action != &"":
-				Input.action_press(_mouse_action)
+				_hold_action(_mouse_action)
 				get_viewport().set_input_as_handled()
 		elif _mouse_action != &"":
-			Input.action_release(_mouse_action)
+			_release_action(_mouse_action)
 			_mouse_action = &""
 			get_viewport().set_input_as_handled()
 
 func _exit_tree() -> void:
-	for action in _touch_actions.values():
+	for action in _action_holders.keys():
 		Input.action_release(action)
+	_action_holders.clear()
 	_touch_actions.clear()
 	if _mouse_action != &"":
-		Input.action_release(_mouse_action)
 		_mouse_action = &""
