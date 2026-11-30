@@ -18,4 +18,4 @@ Active project: Godot 4.3, 2D side-scroller. The legacy Java/Canvas prototype is
 Idle, walk, run, jump takeoff, airborne, fall, landing, dodge, and bonfire sit. The current atlas has a single authored frame for several actions; multi-frame redraws are a separate art pass, not synthesized from copied frames.
 
 ## Combat animation bank
-A dedicated 4×4 Ronin combat atlas is imported separately from the locomotion atlas. Current clips: light combo, heavy overhead, running slash, jump attack, and parry. Keyboard: J light attack, K heavy attack, L parry. Touch buttons are present in the motion test scene. These are animation-only test hooks; hitboxes, damage, stamina costs, and enemy reactions are not implemented yet.
+Combat input hooks and touch buttons are wired (J light attack, K heavy attack, L parry), but the dedicated combat atlas is still being prepared and is not yet committed. The animation controller refuses to substitute locomotion frames. Hitboxes, damage, stamina costs, and enemy reactions are not implemented yet.
