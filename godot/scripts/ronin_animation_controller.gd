@@ -97,7 +97,7 @@ func play_landing() -> void:
 	_play_one_shot(&"landing")
 
 func play_dodge() -> void:
-	if _last_animation != &"dodge" or not _one_shot_lock:
+	if _last_animation != &"dodge":
 		_play_one_shot(&"dodge")
 
 func play_combat(animation_name: StringName) -> bool:
