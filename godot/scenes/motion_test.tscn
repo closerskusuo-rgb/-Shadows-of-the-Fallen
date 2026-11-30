@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ronin_player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/ronin_animation_controller.gd" id="2_anim"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="3_touch"]
+[ext_resource type="Script" path="res://scripts/bonfire_test.gd" id="4_bonfire"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1600, 48)
@@ -58,6 +59,20 @@ offset_bottom = 62.0
 text = "RONIN MOTION TEST  |  A/D or ←/→ Move  |  Space Jump  |  Shift Dodge"
 theme_override_colors/font_color = Color(0.72, 0.67, 0.62, 1)
 theme_override_font_sizes/font_size = 18
+
+[node name="Bonfire" type="Node2D" parent="."]
+position = Vector2(760, 582)
+script = ExtResource("4_bonfire")
+
+[node name="Prompt" type="Label" parent="Bonfire"]
+offset_left = -96.0
+offset_top = -118.0
+offset_right = 120.0
+offset_bottom = -84.0
+text = "E / REST  •  Sit at Bonfire"
+theme_override_colors/font_color = Color(1, 0.82, 0.56, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
 script = ExtResource("3_touch")
